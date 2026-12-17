@@ -4,7 +4,8 @@ import { login, logout } from "./auth.js";
 import {
   loadUsers,
   createUser,
-  updateUserStatus
+  updateUserStatus,
+  updateUserRole
 } from "./admin.js";
 
 const app = document.getElementById("app");
@@ -222,14 +223,24 @@ function renderUsers() {
         <p>Role: <strong>${escapeHTML(user.role)}</strong></p>
         <p>Status: <strong>${escapeHTML(user.status)}</strong></p>
 
-        ${user.id !== profile.id ? `
-          <button
-            class="status-btn"
-            data-user-id="${escapeHTML(user.id)}"
-            data-status="${user.status === "active" ? "blocked" : "active"}">
-            ${user.status === "active" ? "🔒 Block User" : "🔓 Unblock User"}
-          </button>
-        ` : "<p>Your administrator account</p>"}
+      
+${user.id !== profile.id && user.role !== "admin" ? `
+  <button
+    class="status-btn"
+    data-user-id="${escapeHTML(user.id)}"
+    data-status="${user.status === "active" ? "blocked" : "active"}">
+    ${user.status === "active" ? "🔒 Block User" : "🔓 Unblock User"}
+  </button>
+
+  <select class="role-select" data-user-id="${escapeHTML(user.id)}">
+    <option value="student" ${user.role === "student" ? "selected" : ""}>Student</option>
+    <option value="teacher" ${user.role === "teacher" ? "selected" : ""}>Teacher</option>
+  </select>
+` : "<p>Protected administrator account</p>"}
+</div>
+</div>
+` 
+
       </div>
     `).join("")
     : "<p>No users found.</p>";
