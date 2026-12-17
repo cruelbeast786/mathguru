@@ -245,6 +245,26 @@ function renderUsers() {
     search.addEventListener("input", renderUsers);
     renderUsers();
     usersList.addEventListener("click", async e => {
+      
+usersList.addEventListener("change", async e => {
+  if (!e.target.matches(".role-select")) return;
+
+  const select = e.target;
+  const userId = select.dataset.userId;
+  const role = select.value;
+
+  select.disabled = true;
+
+  try {
+    await updateUserRole(userId, role);
+    alert("User role updated successfully!");
+    await showUserManagement(profile);
+  } catch (error) {
+    alert("Role update failed: " + error.message);
+    await showUserManagement(profile);
+  }
+});
+
   const button = e.target.closest(".status-btn");
 
   if (!button) return;
