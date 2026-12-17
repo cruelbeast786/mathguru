@@ -203,30 +203,58 @@ async function showUserManagement(profile) {
   try {
     const users = await loadUsers();
 
-    function renderUsers() {
-      const term = search.value.trim().toLowerCase();
+   
+function renderUsers() {
+  const term = search.value.trim().toLowerCase();
 
-      const filtered = users.filter(user =>
-        (user.full_name || "").toLowerCase().includes(term) ||
-        (user.username || "").toLowerCase().includes(term)
-      );
+  const filtered = users.filter(user =>
+    (user.full_name || "").toLowerCase().includes(term) ||
+    (user.username || "").toLowerCase().includes(term)
+  );
 
-      userMessage.textContent = `${filtered.length} user(s) found`;
+  userMessage.textContent = `${filtered.length} user(s) found`;
 
-      usersList.innerHTML = filtered.length
-        ? filtered.map(user => `
-          <div class="dashboard-card" style="margin-top:12px;">
-            <h3>${escapeHTML(user.full_name)}</h3>
-            <p>Username: ${escapeHTML(user.username)}</p>
-            <p>Role: <strong>${escapeHTML(user.role)}</strong></p>
-            <p>Status: <strong>${escapeHTML(user.status)}</strong></p>
-          </div>
-        `).join("")
-        : "<p>No users found.</p>";
-    }
+  usersList.innerHTML = filtered.length
+    ? filtered.map(user => `
+      <div class="dashboard-card" style="margin-top:12px;">
+        <h3>${escapeHTML(user.full_name)}</h3>
+        <p>Username: ${escapeHTML(user.username)}</p>
+        <p>Role: <strong>${escapeHTML(user.role)}</strong></p>
+        <p>Status: <strong>${escapeHTML(user.status)}</strong></p>
 
+        ${user.id !== profile.id ? `
+          <button
+            class="status-btn"
+            data-user-id="${escapeHTML(user.id)}"
+            data-status="${user.status === "active" ? "blocked" : "active"}">
+            ${user.status === "active" ? "🔒 Block User" : "🔓 Unblock User"}
+          </button>
+        ` : "<p>Your administrator account</p>"}
+      </div>
+    `).join("")
+    : "<p>No users found.</p>";
+}
     search.addEventListener("input", renderUsers);
     renderUsers();
+    usersList.addEventListener("click", async e => {
+  const button = e.target.closest(".status-btn");
+
+  if (!button) return;
+
+  const userId = button.dataset.userId;
+  const status = button.dataset.status;
+
+  button.disabled = true;
+  button.textContent = "Updating...";
+
+  try {
+    await updateUserStatus(userId, status);
+    await showUserManagement(profile);
+  } catch (error) {
+    alert("Error: " + error.message);
+    button.disabled = false;
+  }
+});
 
   } catch (error) {
     userMessage.textContent = "Could not load users: " + error.message;
