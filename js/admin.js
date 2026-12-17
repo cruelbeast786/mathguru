@@ -13,3 +13,22 @@ export async function loadUsers() {
 
   return data;
 }
+
+export async function createUser(userData) {
+  const { data, error } = await supabase.functions.invoke(
+    "create-user",
+    {
+      body: userData
+    }
+  );
+
+  if (error) {
+    throw new Error(error.message);
+  }
+
+  if (data?.error) {
+    throw new Error(data.error);
+  }
+
+  return data;
+}
