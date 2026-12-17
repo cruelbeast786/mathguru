@@ -33,6 +33,28 @@ export async function createUser(userData) {
   return data;
 }
 
+export async function updateUserRole(userId, role) {
+  const { data, error } = await supabase.functions.invoke(
+    "update-user-role",
+    {
+      body: {
+        userId,
+        role
+      }
+    }
+  );
+
+  if (error) {
+    throw new Error(error.message);
+  }
+
+  if (data?.error) {
+    throw new Error(data.error);
+  }
+
+  return data;
+}
+
 export async function updateUserStatus(userId, status) {
   const { data, error } = await supabase.functions.invoke(
     "update-user-status",
