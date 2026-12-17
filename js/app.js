@@ -1,7 +1,11 @@
 
 import { supabase } from "./supabase.js";
 import { login, logout } from "./auth.js";
-import { loadUsers, createUser } from "./admin.js";
+import {
+  loadUsers,
+  createUser,
+  updateUserStatus
+} from "./admin.js";
 
 const app = document.getElementById("app");
 
