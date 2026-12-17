@@ -1,7 +1,7 @@
 
 import { supabase } from "./supabase.js";
 import { login, logout } from "./auth.js";
-import { loadUsers } from "./admin.js";
+import { loadUsers, createUser } from "./admin.js";
 
 const app = document.getElementById("app");
 
@@ -93,6 +93,7 @@ function showDashboard(profile) {
   }
 }
 
+
 async function showUserManagement(profile) {
   if (profile.role !== "admin") return;
 
@@ -105,16 +106,48 @@ async function showUserManagement(profile) {
 
       <section class="welcome">
         <h1>User Management</h1>
-        <p>View and search registered users.</p>
+        <p>Create and manage student and teacher accounts.</p>
       </section>
 
       <section class="dashboard-card">
-        <input
-          id="userSearch"
-          type="search"
-          placeholder="Search by name or username..."
-          style="width:100%; padding:14px; margin-bottom:16px;"
-        >
+        <h2>➕ Add New User</h2>
+
+        <form id="addUserForm">
+          <label>Full Name</label>
+          <input id="newFullName" required placeholder="Full name">
+
+          <label>Username</label>
+          <input id="newUsername" required placeholder="Username">
+
+          <label>Email Address</label>
+          <input id="newEmail" type="email" required placeholder="Email">
+
+          <label>Password (12–128 characters)</label>
+          <input id="newPassword" type="password"
+            minlength="12" maxlength="128" required
+            placeholder="Create password">
+
+          <label>Role</label>
+          <select id="newRole">
+            <option value="student">Student</option>
+            <option value="teacher">Teacher</option>
+          </select>
+
+          <button type="submit" id="createUserBtn">
+            Create Account →
+          </button>
+
+          <p id="createMessage"></p>
+        </form>
+      </section>
+
+      <section class="dashboard-card">
+        <h2>👥 Registered Users</h2>
+
+        <input id="userSearch" type="search"
+          placeholder="Search users..."
+          style="width:100%;padding:14px;margin-bottom:16px;">
+
         <p id="userMessage">Loading users...</p>
         <div id="usersList"></div>
       </section>
@@ -124,8 +157,43 @@ async function showUserManagement(profile) {
   document.getElementById("backBtn").onclick =
     () => showDashboard(profile);
 
-  const message = document.getElementById("userMessage");
+  const form = document.getElementById("addUserForm");
+  const message = document.getElementById("createMessage");
+
+  form.addEventListener("submit", async e => {
+    e.preventDefault();
+
+    const button = document.getElementById("createUserBtn");
+    button.disabled = true;
+    button.textContent = "Creating...";
+
+    try {
+      await createUser({
+        full_name: document.getElementById("newFullName").value.trim(),
+        username: document.getElementById("newUsername").value.trim(),
+        email: document.getElementById("newEmail").value.trim(),
+        password: document.getElementById("newPassword").value,
+        role: document.getElementById("newRole").value
+      });
+
+      message.textContent = "Account created successfully!";
+      message.style.color = "green";
+      form.reset();
+
+      await showUserManagement(profile);
+      return;
+
+    } catch (error) {
+      message.textContent = error.message;
+      message.style.color = "red";
+    }
+
+    button.disabled = false;
+    button.textContent = "Create Account →";
+  });
+
   const usersList = document.getElementById("usersList");
+  const userMessage = document.getElementById("userMessage");
   const search = document.getElementById("userSearch");
 
   try {
@@ -139,40 +207,28 @@ async function showUserManagement(profile) {
         (user.username || "").toLowerCase().includes(term)
       );
 
-      message.textContent = `${filtered.length} user(s) found`;
+      userMessage.textContent = `${filtered.length} user(s) found`;
 
-      if (!filtered.length) {
-        usersList.innerHTML = "<p>No users found.</p>";
-        return;
-      }
-
-      usersList.innerHTML = filtered.map(user => `
-        <div class="dashboard-card" style="margin-top:12px;">
-          <h3>${escapeHTML(user.full_name)}</h3>
-          <p>Username: ${escapeHTML(user.username)}</p>
-          <p>Role: <strong>${escapeHTML(user.role)}</strong></p>
-          <p>Status: <strong>${escapeHTML(user.status)}</strong></p>
-        </div>
-      `).join("");
+      usersList.innerHTML = filtered.length
+        ? filtered.map(user => `
+          <div class="dashboard-card" style="margin-top:12px;">
+            <h3>${escapeHTML(user.full_name)}</h3>
+            <p>Username: ${escapeHTML(user.username)}</p>
+            <p>Role: <strong>${escapeHTML(user.role)}</strong></p>
+            <p>Status: <strong>${escapeHTML(user.status)}</strong></p>
+          </div>
+        `).join("")
+        : "<p>No users found.</p>";
     }
 
     search.addEventListener("input", renderUsers);
     renderUsers();
 
   } catch (error) {
-    message.textContent = "Could not load users: " + error.message;
+    userMessage.textContent = "Could not load users: " + error.message;
   }
 }
 
-function escapeHTML(value) {
-  return String(value ?? "").replace(/[&<>"']/g, char => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;"
-  })[char]);
-}
 
 async function startApp() {
   const { data } = await supabase.auth.getSession();
