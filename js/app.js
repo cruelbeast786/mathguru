@@ -10,7 +10,12 @@ import {
   createGrade,
   updateGrade,
   updateGradeStatus,
-  deleteGrade
+  deleteGrade,
+  loadChapters,
+  createChapter,
+  updateChapter,
+  updateChapterStatus,
+  deleteChapter
 } from "./admin.js";
 
 const app = document.getElementById("app");
