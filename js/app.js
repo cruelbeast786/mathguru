@@ -170,11 +170,12 @@ async function showUserManagement(profile) {
 
   const form = document.getElementById("addUserForm");
   const message = document.getElementById("createMessage");
-const usersList = document.getElementById("usersList");
-const userMessage = document.getElementById("userMessage");
-const search = document.getElementById("userSearch");
+  const usersList = document.getElementById("usersList");
+  const userMessage = document.getElementById("userMessage");
+  const search = document.getElementById("userSearch");
 
-let users = [];function renderUsers() {
+  let users = [];
+  function renderUsers() {
   const term = search.value.trim().toLowerCase();
 
   const filtered = users.filter(user =>
@@ -251,12 +252,7 @@ let users = [];function renderUsers() {
   const search = document.getElementById("userSearch");
 
   try {
-    const users = await loadUsers();
-
-   
-
-
-
+    users = await loadUsers();
     search.addEventListener("input", renderUsers);
     renderUsers();
     usersList.addEventListener("click", async e => {
