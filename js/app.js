@@ -133,9 +133,9 @@ async function showUserManagement(profile) {
           <label>Email Address</label>
           <input id="newEmail" type="email" required placeholder="Email">
 
-          <label>Password (12–128 characters)</label>
+          <label>Password </label>
           <input id="newPassword" type="password"
-            minlength="12" maxlength="128" required
+             required
             placeholder="Create password">
 
           <label>Role</label>
@@ -170,7 +170,45 @@ async function showUserManagement(profile) {
 
   const form = document.getElementById("addUserForm");
   const message = document.getElementById("createMessage");
+const usersList = document.getElementById("usersList");
+const userMessage = document.getElementById("userMessage");
+const search = document.getElementById("userSearch");
 
+let users = [];function renderUsers() {
+  const term = search.value.trim().toLowerCase();
+
+  const filtered = users.filter(user =>
+    (user.full_name || "").toLowerCase().includes(term) ||
+    (user.username || "").toLowerCase().includes(term)
+  );
+
+  userMessage.textContent = `${filtered.length} user(s) found`;
+
+  usersList.innerHTML = filtered.length
+    ? filtered.map(user => `
+      <div class="dashboard-card" style="margin-top:12px;">
+        <h3>${escapeHTML(user.full_name)}</h3>
+        <p>Username: ${escapeHTML(user.username)}</p>
+        <p>Role: <strong>${escapeHTML(user.role)}</strong></p>
+        <p>Status: <strong>${escapeHTML(user.status)}</strong></p>
+
+        ${user.id !== profile.id && user.role !== "admin" ? `
+          <button
+            class="status-btn"
+            data-user-id="${escapeHTML(user.id)}"
+            data-status="${user.status === "active" ? "blocked" : "active"}">
+            ${user.status === "active" ? "🔒 Block User" : "🔓 Unblock User"}
+          </button>
+
+          <select class="role-select" data-user-id="${escapeHTML(user.id)}">
+            <option value="student" ${user.role === "student" ? "selected" : ""}>Student</option>
+            <option value="teacher" ${user.role === "teacher" ? "selected" : ""}>Teacher</option>
+          </select>
+        ` : "<p>Protected administrator account</p>"}
+      </div>
+    `).join("")
+    : "<p>No users found.</p>";
+}
  form.addEventListener("submit", async e => {
   e.preventDefault();
 
@@ -217,41 +255,7 @@ async function showUserManagement(profile) {
 
    
 
-function renderUsers() {
-  const term = search.value.trim().toLowerCase();
 
-  const filtered = users.filter(user =>
-    (user.full_name || "").toLowerCase().includes(term) ||
-    (user.username || "").toLowerCase().includes(term)
-  );
-
-  userMessage.textContent = `${filtered.length} user(s) found`;
-
-  usersList.innerHTML = filtered.length
-    ? filtered.map(user => `
-      <div class="dashboard-card" style="margin-top:12px;">
-        <h3>${escapeHTML(user.full_name)}</h3>
-        <p>Username: ${escapeHTML(user.username)}</p>
-        <p>Role: <strong>${escapeHTML(user.role)}</strong></p>
-        <p>Status: <strong>${escapeHTML(user.status)}</strong></p>
-
-        ${user.id !== profile.id && user.role !== "admin" ? `
-          <button
-            class="status-btn"
-            data-user-id="${escapeHTML(user.id)}"
-            data-status="${user.status === "active" ? "blocked" : "active"}">
-            ${user.status === "active" ? "🔒 Block User" : "🔓 Unblock User"}
-          </button>
-
-          <select class="role-select" data-user-id="${escapeHTML(user.id)}">
-            <option value="student" ${user.role === "student" ? "selected" : ""}>Student</option>
-            <option value="teacher" ${user.role === "teacher" ? "selected" : ""}>Teacher</option>
-          </select>
-        ` : "<p>Protected administrator account</p>"}
-      </div>
-    `).join("")
-    : "<p>No users found.</p>";
-}
 
     search.addEventListener("input", renderUsers);
     renderUsers();
