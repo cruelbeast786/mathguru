@@ -30,7 +30,9 @@ deleteLesson,
 createQuestion,
 updateQuestion,
 updateQuestionStatus,
-deleteQuestion
+deleteQuestion,
+  loadPracticeQuestions,
+checkPracticeAnswer
 } from "./admin.js";
 
 const app = document.getElementById("app");
@@ -136,10 +138,7 @@ function showDashboard(profile) {
         </section>
       ` : ""}
 
-      <section class="dashboard-card">
-        <h2>Your Learning Universe</h2>
-        <p>Mathematics is beautiful. Start exploring!</p>
-      </section>
+     
 
      <section class="dashboard-card">
   <h2>🌌 Your Learning Universe</h2>
@@ -150,9 +149,10 @@ function showDashboard(profile) {
 </section>
 
       <section class="dashboard-card">
-        <h3>🧠 Practice</h3>
-        <p>Chapter-wise questions and quizzes coming next.</p>
-      </section>
+  <h3>🧠 Practice</h3>
+  <p>Test your mathematical knowledge with chapter-wise questions.</p>
+  <button id="practiceBtn">Start Practice →</button>
+</section>
     </div>
   `;
 
@@ -164,6 +164,13 @@ function showDashboard(profile) {
       alert("Logout failed: " + error.message);
     }
   };
+  const practiceBtn = document.getElementById("practiceBtn");
+
+if (practiceBtn) {
+  practiceBtn.onclick = () => {
+    showPracticeGrades(profile);
+  };
+}
 const browseBtn = document.getElementById("browseChaptersBtn");
 
 if (browseBtn) {
