@@ -947,22 +947,26 @@ async function showNotesManagement(profile) {
   const latexPreview = document.getElementById("latexPreview");
  
 let previewTimer;
+async function updateLatexPreview() {
+  latexPreview.textContent =
+    contentInput.value || "Your equations will appear here.";
+
+  if (window.MathJax?.typesetClear) {
+    window.MathJax.typesetClear([latexPreview]);
+  }
+
+  if (window.MathJax?.typesetPromise) {
+    try {
+      await window.MathJax.typesetPromise([latexPreview]);
+    } catch (error) {
+      console.error("MathJax error:", error);
+    }
+  }
+}
 
 contentInput.addEventListener("input", () => {
   clearTimeout(previewTimer);
-
-  previewTimer = setTimeout(async () => {
-    latexPreview.textContent = contentInput.value || 
-      "Your equations will appear here.";
-
-    if (window.MathJax?.typesetPromise) {
-      try {
-        await window.MathJax.typesetPromise([latexPreview]);
-      } catch (error) {
-        console.error("MathJax error:", error);
-      }
-    }
-  }, 400);
+  previewTimer = setTimeout(updateLatexPreview, 400);
 });
    document.querySelectorAll(".math-toolbar button").forEach(button => {
   button.addEventListener("click", () => {
@@ -1121,6 +1125,7 @@ contentInput.addEventListener("input", () => {
         chapterSelect.value = String(note.chapter_id);
         titleInput.value = note.title;
         contentInput.value = note.content;
+        updateLatexPreview();
 
         document.getElementById("noteFormTitle").textContent =
           "✏️ Edit Note";
