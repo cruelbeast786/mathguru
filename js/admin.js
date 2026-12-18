@@ -420,17 +420,8 @@ export async function updateQuestion(questionId, questionData) {
   return data;
 }
 
-export async function updateQuestionStatus(questionId, isPublished) {
-  const { data, error } = await supabase
-    .from("questions")
-    .update({ is_published: isPublished })
-    .eq("id", questionId)
-    .select()
-    .single();
-
-  if (error) throw error;
-  return data;
-}
+const grades = await loadGrades();
+chapters = await loadChapters();
 
 export async function deleteQuestion(questionId) {
   const { error } = await supabase
