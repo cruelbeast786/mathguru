@@ -2062,6 +2062,163 @@ async function showPracticeChapters(profile, gradeId, gradeName) {
   }
 }
 
+async function showPracticeQuestions(profile, chapterId, chapterName, gradeId, gradeName) {
+  if (profile.role !== "student") {
+    showDashboard(profile);
+    return;
+  }
+
+  let questions = [];
+  let currentIndex = 0;
+  let score = 0;
+  let answered = false;
+
+  app.innerHTML = `
+    <div class="dashboard">
+      <header>
+        <h2>Math<span>Quest.</span></h2>
+        <button id="backBtn">← Chapters</button>
+      </header>
+
+      <section class="welcome">
+        <p>Practice Arena</p>
+        <h1>${escapeHTML(chapterName)}</h1>
+        <p id="questionProgress"></p>
+      </section>
+
+      <section class="dashboard-card" id="practiceArea">
+        Loading questions...
+      </section>
+    </div>
+  `;
+
+  document.getElementById("backBtn").onclick = () => {
+    showPracticeChapters(profile, gradeId, gradeName);
+  };
+
+  const area = document.getElementById("practiceArea");
+
+  function renderQuestion() {
+    answered = false;
+
+    const q = questions[currentIndex];
+
+    if (!q) {
+      area.innerHTML = `
+        <h2>Practice Completed! 🎉</h2>
+        <h3>Your Score: ${score} / ${questions.length}</h3>
+        <p>Keep learning and improving!</p>
+        <button id="retryBtn">Try Again</button>
+        <button id="chapterBtn">Back to Chapters</button>
+      `;
+
+      document.getElementById("retryBtn").onclick = () => {
+        currentIndex = 0;
+        score = 0;
+        renderQuestion();
+      };
+
+      document.getElementById("chapterBtn").onclick = () => {
+        showPracticeChapters(profile, gradeId, gradeName);
+      };
+
+      document.getElementById("questionProgress").textContent = "Completed";
+      return;
+    }
+
+    document.getElementById("questionProgress").textContent =
+      `Question ${currentIndex + 1} of ${questions.length}`;
+
+    area.innerHTML = `
+      <h2>Question ${currentIndex + 1}</h2>
+      <h3>${escapeHTML(q.question_text)}</h3>
+
+      <form id="answerForm">
+        ${["A", "B", "C", "D"].map(option => `
+          <label class="practice-option">
+            <input type="radio" name="answer" value="${option}" required>
+            <span>
+              ${option}. ${escapeHTML(q["option_" + option.toLowerCase()])}
+            </span>
+          </label>
+        `).join("")}
+
+        <button type="submit" id="submitAnswerBtn">
+          Submit Answer
+        </button>
+      </form>
+
+      <div id="answerFeedback"></div>
+    `;
+
+    document.getElementById("answerForm").addEventListener("submit", async event => {
+      event.preventDefault();
+
+      if (answered) return;
+
+      const selected = area.querySelector(
+        'input[name="answer"]:checked'
+      );
+
+      if (!selected) return;
+
+      const submitBtn = document.getElementById("submitAnswerBtn");
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Checking...";
+
+      try {
+        const result = await checkPracticeAnswer(q.id, selected.value);
+
+        answered = true;
+
+        if (result.is_correct) {
+          score++;
+        }
+
+        area.querySelectorAll('input[name="answer"]').forEach(input => {
+          input.disabled = true;
+        });
+
+        document.getElementById("answerFeedback").innerHTML = `
+          <div class="dashboard-card">
+            <h3>${result.is_correct ? "Correct! 🎉" : "Not quite! Keep learning."}</h3>
+            <p>Correct answer: <strong>${escapeHTML(result.correct_option)}</strong></p>
+            <p>${escapeHTML(result.explanation || "No explanation available.")}</p>
+            <p>Current score: ${score} / ${currentIndex + 1}</p>
+            <button id="nextQuestionBtn">
+              ${currentIndex === questions.length - 1 ? "See Results" : "Next Question →"}
+            </button>
+          </div>
+        `;
+
+        document.getElementById("nextQuestionBtn").onclick = () => {
+          currentIndex++;
+          renderQuestion();
+        };
+
+      } catch (error) {
+        alert("Could not check answer: " + error.message);
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Submit Answer";
+      }
+    });
+  }
+
+  try {
+    questions = await loadPracticeQuestions(chapterId);
+
+    if (!questions || !questions.length) {
+      area.innerHTML = "<h3>No published questions in this chapter yet.</h3>";
+      return;
+    }
+
+    renderQuestion();
+
+  } catch (error) {
+    area.textContent = "Error loading questions: " + error.message;
+  }
+}
+
 // ==========================================
 // HTML SECURITY HELPER
 // ==========================================
