@@ -135,10 +135,13 @@ function showDashboard(profile) {
         <p>Mathematics is beautiful. Start exploring!</p>
       </section>
 
-      <section class="dashboard-card">
-        <h3>📚 Study Notes</h3>
-        <p>Your chapter-wise mathematics notes will appear here.</p>
-      </section>
+     <section class="dashboard-card">
+  <h2>🌌 Your Learning Universe</h2>
+  <p>Mathematics is beautiful. Start exploring!</p>
+  <button id="browseChaptersBtn">
+    📚 Browse Chapters →
+  </button>
+</section>
 
       <section class="dashboard-card">
         <h3>🧠 Practice</h3>
