@@ -138,7 +138,10 @@ function showDashboard(profile) {
       showUserManagement(profile);
     };
     document.getElementById("manageGradesBtn").onclick = () => {
-  showGradeManagement(profile);
+      showGradeManagement(profile);
+    };
+    document.getElementById("manageChaptersBtn").onclick = () => {
+      showChapterManagement(profile);
     };
   }
 }
