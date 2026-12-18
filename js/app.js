@@ -119,6 +119,7 @@ function showDashboard(profile) {
           <button id="manageChaptersBtn">📖 Manage Chapters →</button>
           <button id="manageNotesBtn">📝 Manage Notes →</button>
           <button id="manageLessonsBtn">🎥 Manage Lessons →</button>
+          <button id="manageQuestionsBtn">🧠 Manage Questions →</button>
         </section>
       ` : ""}
 
