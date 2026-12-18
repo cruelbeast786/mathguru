@@ -92,6 +92,9 @@ function showLogin(message = "") {
 // ==========================================
 
 function showDashboard(profile) {
+  const isAdmin = profile.role === "admin";
+  const isTeacher = profile.role === "teacher";
+
   app.innerHTML = `
     <div class="dashboard">
       <header>
@@ -107,7 +110,7 @@ function showDashboard(profile) {
         </span>
       </section>
 
-      ${profile.role === "admin" ? `
+      ${isAdmin ? `
         <section class="dashboard-card">
           <h2>⚙️ Admin Dashboard</h2>
           <p>Manage your MathQuest platform.</p>
@@ -115,6 +118,14 @@ function showDashboard(profile) {
           <button id="manageGradesBtn">📚 Manage Grades →</button>
           <button id="manageChaptersBtn">📖 Manage Chapters →</button>
           <button id="manageNotesBtn">📝 Manage Notes →</button>
+          <button id="manageLessonsBtn">🎥 Manage Lessons →</button>
+        </section>
+      ` : ""}
+
+      ${isTeacher ? `
+        <section class="dashboard-card">
+          <h2>👨‍🏫 Teacher Dashboard</h2>
+          <p>Manage your educational video lessons.</p>
           <button id="manageLessonsBtn">🎥 Manage Lessons →</button>
         </section>
       ` : ""}
@@ -145,22 +156,28 @@ function showDashboard(profile) {
     }
   };
 
-  if (profile.role === "admin") {
+  if (isAdmin) {
     document.getElementById("manageUsersBtn").onclick = () => {
       showUserManagement(profile);
     };
+
     document.getElementById("manageGradesBtn").onclick = () => {
       showGradeManagement(profile);
     };
+
     document.getElementById("manageChaptersBtn").onclick = () => {
       showChapterManagement(profile);
     };
+
     document.getElementById("manageNotesBtn").onclick = () => {
       showNotesManagement(profile);
     };
+  }
+
+  if (isAdmin || isTeacher) {
     document.getElementById("manageLessonsBtn").onclick = () => {
       showLessonManagement(profile);
-};
+    };
   }
 }
 
