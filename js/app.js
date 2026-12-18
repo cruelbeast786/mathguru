@@ -1046,8 +1046,15 @@ contentInput.addEventListener("input", () => {
   }
 
   function resetNoteForm() {
-    form.reset();
-    editingNoteId = null;
+  form.reset();
+
+  if (window.MathJax?.typesetClear) {
+    window.MathJax.typesetClear([latexPreview]);
+  }
+
+  latexPreview.textContent = "Your equations will appear here.";
+
+  editingNoteId = null;
 
     document.getElementById("noteFormTitle").textContent =
       "➕ Create New Note";
