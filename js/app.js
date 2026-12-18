@@ -15,7 +15,12 @@ import {
   createChapter,
   updateChapter,
   updateChapterStatus,
-  deleteChapter
+  deleteChapter,
+  loadNotes,
+  createNote,
+  updateNote,
+  updateNoteStatus,
+  deleteNote
 } from "./admin.js";
 
 const app = document.getElementById("app");
@@ -104,6 +109,7 @@ function showDashboard(profile) {
           <button id="manageUsersBtn">👥 Manage Users →</button>
           <button id="manageGradesBtn">📚 Manage Grades →</button>
           <button id="manageChaptersBtn">📖 Manage Chapters →</button>
+          <button id="manageNotesBtn">📝 Manage Notes →</button>
         </section>
       ` : ""}
 
@@ -142,6 +148,9 @@ function showDashboard(profile) {
     };
     document.getElementById("manageChaptersBtn").onclick = () => {
       showChapterManagement(profile);
+    };
+    document.getElementById("manageNotesBtn").onclick = () => {
+      showNotesManagement(profile);
     };
   }
 }
@@ -851,6 +860,241 @@ async function showChapterManagement(profile) {
   } catch (error) {
     chaptersList.textContent =
       "Could not load chapters: " + error.message;
+  }
+}
+//NOTES MANAGEMENT 
+async function showNotesManagement(profile) {
+  if (profile.role !== "admin") return;
+
+  app.innerHTML = `
+    <div class="dashboard">
+      <header>
+        <h2>Math<span>Quest.</span></h2>
+        <button id="notesBackBtn">← Dashboard</button>
+      </header>
+
+      <section class="welcome">
+        <h1>📝 Notes Management</h1>
+        <p>Create and manage mathematics notes.</p>
+      </section>
+
+      <section class="dashboard-card">
+        <h2 id="noteFormTitle">➕ Create New Note</h2>
+
+        <form id="noteForm">
+          <label>Select Chapter</label>
+          <select id="noteChapter" required>
+            <option value="">Loading chapters...</option>
+          </select>
+
+          <label>Note Title</label>
+          <input id="noteTitle" required
+            placeholder="Example: Introduction to Sets">
+
+          <label>Note Content</label>
+          <textarea id="noteContent" required
+            rows="12"
+            placeholder="Write your mathematics notes here..."></textarea>
+
+          <button type="submit" id="saveNoteBtn">
+            Save Note →
+          </button>
+
+          <button type="button" id="cancelNoteBtn"
+            style="display:none;">
+            Cancel Editing
+          </button>
+
+          <p id="noteMessage"></p>
+        </form>
+      </section>
+
+      <section class="dashboard-card">
+        <h2>Existing Notes</h2>
+
+        <div id="notesList">Loading notes...</div>
+      </section>
+    </div>
+  `;
+
+  document.getElementById("notesBackBtn").onclick = () => {
+    showDashboard(profile);
+  };
+
+  const form = document.getElementById("noteForm");
+  const chapterSelect = document.getElementById("noteChapter");
+  const titleInput = document.getElementById("noteTitle");
+  const contentInput = document.getElementById("noteContent");
+  const message = document.getElementById("noteMessage");
+  const notesList = document.getElementById("notesList");
+  const saveButton = document.getElementById("saveNoteBtn");
+  const cancelButton = document.getElementById("cancelNoteBtn");
+
+  let chapters = [];
+  let notes = [];
+  let editingNoteId = null;
+
+  async function loadPageData() {
+    chapters = await loadChapters();
+    notes = await loadNotes();
+
+    chapterSelect.innerHTML = `
+      <option value="">Choose a chapter</option>
+      ${chapters.map(chapter => `
+        <option value="${chapter.id}">
+          ${escapeHTML(chapter.grades?.name || "Grade")} —
+          ${escapeHTML(chapter.name)}
+        </option>
+      `).join("")}
+    `;
+
+    renderNotes();
+  }
+
+  function renderNotes() {
+    notesList.innerHTML = notes.length
+      ? notes.map(note => `
+          <div class="dashboard-card" style="margin-top:12px;">
+            <h3>${escapeHTML(note.title)}</h3>
+
+            <p>
+              Grade:
+              ${escapeHTML(note.chapters?.grades?.name || "Unknown")}
+            </p>
+
+            <p>
+              Chapter:
+              ${escapeHTML(note.chapters?.name || "Unknown")}
+            </p>
+
+            <p>
+              Status:
+              ${note.is_published ? "Published" : "Draft"}
+            </p>
+
+            <button class="edit-note" data-id="${note.id}">
+              ✏️ Edit
+            </button>
+
+            <button class="toggle-note" data-id="${note.id}">
+              ${note.is_published ? "Unpublish" : "Publish"}
+            </button>
+
+            <button class="delete-note" data-id="${note.id}">
+              🗑️ Delete
+            </button>
+          </div>
+        `).join("")
+      : "<p>No notes created yet.</p>";
+  }
+
+  function resetNoteForm() {
+    form.reset();
+    editingNoteId = null;
+
+    document.getElementById("noteFormTitle").textContent =
+      "➕ Create New Note";
+
+    saveButton.textContent = "Save Note →";
+    cancelButton.style.display = "none";
+    message.textContent = "";
+  }
+
+  cancelButton.onclick = resetNoteForm;
+
+  form.addEventListener("submit", async e => {
+    e.preventDefault();
+
+    saveButton.disabled = true;
+    saveButton.textContent = "Saving...";
+
+    const noteData = {
+      chapter_id: Number(chapterSelect.value),
+      title: titleInput.value.trim(),
+      content: contentInput.value.trim()
+    };
+
+    try {
+      if (editingNoteId) {
+        await updateNote(editingNoteId, noteData);
+        message.textContent = "Note updated successfully!";
+      } else {
+        await createNote(noteData);
+        message.textContent = "Note saved successfully!";
+      }
+
+      message.style.color = "green";
+
+      resetNoteForm();
+      await loadPageData();
+
+    } catch (error) {
+      message.textContent = error.message;
+      message.style.color = "red";
+
+    } finally {
+      saveButton.disabled = false;
+      saveButton.textContent = editingNoteId
+        ? "Update Note →"
+        : "Save Note →";
+    }
+  });
+
+  notesList.addEventListener("click", async e => {
+    const button = e.target.closest("button");
+    if (!button) return;
+
+    const note = notes.find(
+      n => String(n.id) === button.dataset.id
+    );
+
+    if (!note) return;
+
+    try {
+      if (button.classList.contains("edit-note")) {
+        editingNoteId = note.id;
+
+        chapterSelect.value = String(note.chapter_id);
+        titleInput.value = note.title;
+        contentInput.value = note.content;
+
+        document.getElementById("noteFormTitle").textContent =
+          "✏️ Edit Note";
+
+        saveButton.textContent = "Update Note →";
+        cancelButton.style.display = "inline-block";
+
+        message.textContent = "Editing note...";
+        message.style.color = "blue";
+
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        return;
+      }
+
+      if (button.classList.contains("toggle-note")) {
+        await updateNoteStatus(note.id, !note.is_published);
+        alert("Note publication status updated!");
+      }
+
+      if (button.classList.contains("delete-note")) {
+        if (!confirm(`Delete note "${note.title}"?`)) return;
+
+        await deleteNote(note.id);
+        alert("Note deleted successfully!");
+      }
+
+      await loadPageData();
+
+    } catch (error) {
+      alert("Operation failed: " + error.message);
+    }
+  });
+
+  try {
+    await loadPageData();
+  } catch (error) {
+    notesList.textContent =
+      "Could not load notes: " + error.message;
   }
 }
 // ==========================================
