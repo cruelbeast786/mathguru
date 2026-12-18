@@ -432,3 +432,12 @@ export async function deleteQuestion(questionId) {
   if (error) throw error;
   return true;
 }
+export async function updateQuestionStatus(questionId, isPublished) {
+  const { error } = await supabase
+    .from("questions")
+    .update({ is_published: isPublished })
+    .eq("id", questionId);
+
+  if (error) throw error;
+  return true;
+}
