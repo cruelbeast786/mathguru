@@ -2062,6 +2062,7 @@ async function showPracticeChapters(profile, gradeId, gradeName) {
   }
 }
 
+
 async function showPracticeQuestions(profile, chapterId, chapterName, gradeId, gradeName) {
   if (profile.role !== "student") {
     showDashboard(profile);
@@ -2072,152 +2073,599 @@ async function showPracticeQuestions(profile, chapterId, chapterName, gradeId, g
   let currentIndex = 0;
   let score = 0;
   let answered = false;
+  let selectedOption = null;
+  let checking = false;
 
   app.innerHTML = `
-    <div class="dashboard">
-      <header>
-        <h2>Math<span>Quest.</span></h2>
-        <button id="backBtn">← Chapters</button>
+    <div class="practice-arena">
+      <header class="practice-header">
+        <div class="practice-brand">Math<span>Quest.</span></div>
+        <button id="exitPracticeBtn" class="practice-exit">
+          ✕ Exit
+        </button>
       </header>
 
-      <section class="welcome">
-        <p>Practice Arena</p>
-        <h1>${escapeHTML(chapterName)}</h1>
-        <p id="questionProgress"></p>
-      </section>
+      <main class="practice-main">
+        <div class="practice-meta">
+          <div>
+            <span class="practice-label">PRACTICE ARENA</span>
+            <h1>${escapeHTML(chapterName)}</h1>
+            <p>${escapeHTML(gradeName || "")}</p>
+          </div>
+          <div class="practice-score">
+            <span>YOUR SCORE</span>
+            <strong id="liveScore">0</strong>
+          </div>
+        </div>
 
-      <section class="dashboard-card" id="practiceArea">
-        Loading questions...
-      </section>
+        <div class="practice-progress-info">
+          <span id="questionCounter">Preparing questions...</span>
+          <span id="progressPercent">0%</span>
+        </div>
+
+        <div class="practice-progress-track">
+          <div id="practiceProgress" class="practice-progress-fill"></div>
+        </div>
+
+        <section id="practiceQuestionCard" class="practice-question-card">
+          <div class="practice-loading">
+            <div class="practice-spinner"></div>
+            <p>Preparing your questions...</p>
+          </div>
+        </section>
+      </main>
     </div>
   `;
 
-  document.getElementById("backBtn").onclick = () => {
+  const style = document.createElement("style");
+  style.id = "practiceArenaStyles";
+
+  style.textContent = `
+    .practice-arena {
+      min-height: 100vh;
+      background: #090b18;
+      color: #f5f3ff;
+      padding: 0 20px 50px;
+      font-family: inherit;
+    }
+
+    .practice-header {
+      max-width: 1000px;
+      margin: auto;
+      height: 76px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #25243b;
+    }
+
+    .practice-brand {
+      font-size: 25px;
+      font-weight: 850;
+      letter-spacing: -1px;
+    }
+
+    .practice-brand span {
+      color: #a78bfa;
+    }
+
+    .practice-exit {
+      background: #191a30;
+      border: 1px solid #33314e;
+      color: #c4b5fd;
+      padding: 10px 17px;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+
+    .practice-main {
+      max-width: 780px;
+      margin: 48px auto;
+    }
+
+    .practice-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+      margin-bottom: 32px;
+    }
+
+    .practice-label {
+      color: #a78bfa;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 2px;
+    }
+
+    .practice-meta h1 {
+      font-size: clamp(25px, 5vw, 36px);
+      margin: 8px 0 3px;
+    }
+
+    .practice-meta p {
+      color: #9291aa;
+      margin: 0;
+    }
+
+    .practice-score {
+      background: #19172d;
+      border: 1px solid #393052;
+      border-radius: 16px;
+      padding: 13px 20px;
+      text-align: center;
+      min-width: 105px;
+    }
+
+    .practice-score span {
+      display: block;
+      font-size: 10px;
+      color: #a8a3bd;
+      letter-spacing: 1px;
+    }
+
+    .practice-score strong {
+      font-size: 29px;
+      color: #c4b5fd;
+    }
+
+    .practice-progress-info {
+      display: flex;
+      justify-content: space-between;
+      color: #aaa7c0;
+      font-size: 13px;
+      margin-bottom: 10px;
+    }
+
+    .practice-progress-track {
+      height: 7px;
+      border-radius: 20px;
+      background: #24233b;
+      overflow: hidden;
+      margin-bottom: 30px;
+    }
+
+    .practice-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg,#8054e8,#c4b5fd);
+      border-radius: inherit;
+      transition: width .4s ease;
+    }
+
+    .practice-question-card {
+      background: #131528;
+      border: 1px solid #292a43;
+      border-radius: 24px;
+      padding: clamp(20px, 5vw, 38px);
+      box-shadow: 0 20px 60px #0004;
+      animation: practiceEnter .35s ease;
+    }
+
+    @keyframes practiceEnter {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .practice-question-number {
+      color: #a78bfa;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+    }
+
+    .practice-question-text {
+      font-size: clamp(19px, 4vw, 25px);
+      line-height: 1.65;
+      margin: 20px 0 28px;
+      overflow-wrap: anywhere;
+    }
+
+    .practice-options {
+      display: grid;
+      gap: 13px;
+    }
+
+    .practice-answer {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      width: 100%;
+      text-align: left;
+      background: #1a1c32;
+      border: 1px solid #343550;
+      border-radius: 15px;
+      padding: 17px;
+      color: #f4f1ff;
+      font-size: 16px;
+      cursor: pointer;
+      transition: .2s ease;
+    }
+
+    .practice-answer:hover:not(:disabled) {
+      border-color: #9b7af5;
+      background: #25203e;
+      transform: translateY(-2px);
+    }
+
+    .practice-answer.selected {
+      border-color: #a78bfa;
+      background: #302650;
+      box-shadow: 0 0 0 2px #a78bfa22;
+    }
+
+    .practice-answer.correct {
+      border-color: #34d399;
+      background: #12352f;
+    }
+
+    .practice-answer.wrong {
+      border-color: #fb7185;
+      background: #3a202c;
+    }
+
+    .practice-answer:disabled {
+      cursor: default;
+      opacity: 1;
+    }
+
+    .practice-option-letter {
+      width: 34px;
+      height: 34px;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      background: #292a43;
+      border-radius: 10px;
+      color: #c4b5fd;
+      font-weight: 800;
+    }
+
+    .practice-answer.selected .practice-option-letter {
+      background: #8054e8;
+      color: white;
+    }
+
+    .practice-answer.correct .practice-option-letter {
+      background: #059669;
+      color: white;
+    }
+
+    .practice-answer.wrong .practice-option-letter {
+      background: #e11d48;
+      color: white;
+    }
+
+    .practice-submit, .practice-next {
+      width: 100%;
+      margin-top: 25px;
+      padding: 17px;
+      border: 0;
+      border-radius: 14px;
+      background: linear-gradient(110deg,#7545db,#a78bfa);
+      color: white;
+      font-weight: 800;
+      font-size: 16px;
+      cursor: pointer;
+      transition: .2s ease;
+    }
+
+    .practice-submit:hover:not(:disabled),
+    .practice-next:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.12);
+    }
+
+    .practice-submit:disabled {
+      opacity: .4;
+      cursor: not-allowed;
+    }
+
+    .practice-feedback {
+      margin-top: 22px;
+      padding: 19px;
+      border-radius: 15px;
+      background: #1c2940;
+      border: 1px solid #36516c;
+      animation: practiceEnter .3s ease;
+    }
+
+    .practice-feedback.good {
+      background: #12352f;
+      border-color: #27785e;
+    }
+
+    .practice-feedback.bad {
+      background: #39232e;
+      border-color: #814054;
+    }
+
+    .practice-feedback h3 {
+      margin: 0 0 10px;
+    }
+
+    .practice-feedback p {
+      color: #e0ddeb;
+      line-height: 1.65;
+      margin: 8px 0;
+    }
+
+    .practice-loading {
+      text-align: center;
+      padding: 60px 10px;
+      color: #aaa7c0;
+    }
+
+    .practice-spinner {
+      width: 34px;
+      height: 34px;
+      border: 3px solid #34304e;
+      border-top-color: #a78bfa;
+      border-radius: 50%;
+      margin: auto auto 15px;
+      animation: practiceSpin .8s linear infinite;
+    }
+
+    @keyframes practiceSpin {
+      to { transform: rotate(360deg); }
+    }
+
+    .practice-result {
+      text-align: center;
+      padding: 30px 10px;
+    }
+
+    .practice-result-icon {
+      font-size: 55px;
+      margin-bottom: 15px;
+    }
+
+    .practice-result h2 {
+      font-size: 30px;
+      margin-bottom: 8px;
+    }
+
+    .practice-result-score {
+      font-size: 52px;
+      font-weight: 900;
+      color: #c4b5fd;
+      margin: 20px 0;
+    }
+
+    .practice-result p {
+      color: #aaa7c0;
+      line-height: 1.7;
+    }
+
+    @media(max-width:600px) {
+      .practice-arena { padding: 0 13px 35px; }
+      .practice-main { margin: 28px auto; }
+      .practice-question-card { border-radius: 18px; }
+      .practice-answer { padding: 13px; font-size: 14px; }
+      .practice-meta h1 { font-size: 25px; }
+    }
+  `;
+
+  document.getElementById("practiceArenaStyles")?.remove();
+  document.head.appendChild(style);
+
+  const area = document.getElementById("practiceQuestionCard");
+
+  document.getElementById("exitPracticeBtn").onclick = () => {
     showPracticeChapters(profile, gradeId, gradeName);
   };
 
-  const area = document.getElementById("practiceArea");
+  function updateProgress() {
+    const percent = Math.round(
+      (currentIndex / questions.length) * 100
+    );
+
+    document.getElementById("questionCounter").textContent =
+      `QUESTION ${currentIndex + 1} OF ${questions.length}`;
+
+    document.getElementById("progressPercent").textContent =
+      percent + "%";
+
+    document.getElementById("practiceProgress").style.width =
+      percent + "%";
+
+    document.getElementById("liveScore").textContent = score;
+  }
+
+  function renderResults() {
+    const percentage = Math.round((score / questions.length) * 100);
+
+    const message = percentage >= 80
+      ? "Outstanding performance!"
+      : percentage >= 50
+        ? "Good effort! Keep improving."
+        : "Every attempt makes you stronger.";
+
+    area.innerHTML = `
+      <div class="practice-result">
+        <div class="practice-result-icon">🏆</div>
+        <span class="practice-label">PRACTICE COMPLETED</span>
+        <h2>${message}</h2>
+        <div class="practice-result-score">${percentage}%</div>
+        <p>You answered ${score} out of ${questions.length} questions correctly.</p>
+        <p>Chapter: ${escapeHTML(chapterName)}</p>
+        <button id="retryPracticeBtn" class="practice-next">
+          Practice Again ↻
+        </button>
+        <button id="resultChapterBtn" class="practice-exit">
+          Back to Chapters
+        </button>
+      </div>
+    `;
+
+    document.getElementById("questionCounter").textContent = "COMPLETED";
+    document.getElementById("progressPercent").textContent = "100%";
+    document.getElementById("practiceProgress").style.width = "100%";
+
+    document.getElementById("retryPracticeBtn").onclick = () => {
+      currentIndex = 0;
+      score = 0;
+      renderQuestion();
+    };
+
+    document.getElementById("resultChapterBtn").onclick = () => {
+      showPracticeChapters(profile, gradeId, gradeName);
+    };
+  }
 
   function renderQuestion() {
     answered = false;
+    checking = false;
+    selectedOption = null;
 
-    const q = questions[currentIndex];
-
-    if (!q) {
-      area.innerHTML = `
-        <h2>Practice Completed! 🎉</h2>
-        <h3>Your Score: ${score} / ${questions.length}</h3>
-        <p>Keep learning and improving!</p>
-        <button id="retryBtn">Try Again</button>
-        <button id="chapterBtn">Back to Chapters</button>
-      `;
-
-      document.getElementById("retryBtn").onclick = () => {
-        currentIndex = 0;
-        score = 0;
-        renderQuestion();
-      };
-
-      document.getElementById("chapterBtn").onclick = () => {
-        showPracticeChapters(profile, gradeId, gradeName);
-      };
-
-      document.getElementById("questionProgress").textContent = "Completed";
+    if (currentIndex >= questions.length) {
+      renderResults();
       return;
     }
 
-    document.getElementById("questionProgress").textContent =
-      `Question ${currentIndex + 1} of ${questions.length}`;
+    const q = questions[currentIndex];
+    updateProgress();
 
     area.innerHTML = `
-      <h2>Question ${currentIndex + 1}</h2>
-      <h3>${escapeHTML(q.question_text)}</h3>
+      <span class="practice-question-number">
+        QUESTION ${String(currentIndex + 1).padStart(2, "0")}
+      </span>
 
-      <form id="answerForm">
+      <div class="practice-question-text">
+        ${escapeHTML(q.question_text)}
+      </div>
+
+      <div class="practice-options">
         ${["A", "B", "C", "D"].map(option => `
-          <label class="practice-option">
-            <input type="radio" name="answer" value="${option}" required>
-            <span>
-              ${option}. ${escapeHTML(q["option_" + option.toLowerCase()])}
-            </span>
-          </label>
+          <button type="button"
+            class="practice-answer"
+            data-option="${option}">
+            <span class="practice-option-letter">${option}</span>
+            <span>${escapeHTML(q["option_" + option.toLowerCase()])}</span>
+          </button>
         `).join("")}
+      </div>
 
-        <button type="submit" id="submitAnswerBtn">
-          Submit Answer
-        </button>
-      </form>
+      <button id="submitPracticeAnswer" class="practice-submit" disabled>
+        Check Answer →
+      </button>
 
-      <div id="answerFeedback"></div>
+      <div id="practiceFeedback"></div>
     `;
 
-    document.getElementById("answerForm").addEventListener("submit", async event => {
-      event.preventDefault();
+    area.querySelectorAll(".practice-answer").forEach(button => {
+      button.onclick = () => {
+        if (answered || checking) return;
 
-      if (answered) return;
+        selectedOption = button.dataset.option;
 
-      const selected = area.querySelector(
-        'input[name="answer"]:checked'
-      );
-
-      if (!selected) return;
-
-      const submitBtn = document.getElementById("submitAnswerBtn");
-      submitBtn.disabled = true;
-      submitBtn.textContent = "Checking...";
-
-      try {
-        const result = await checkPracticeAnswer(q.id, selected.value);
-
-        answered = true;
-
-        if (result.is_correct) {
-          score++;
-        }
-
-        area.querySelectorAll('input[name="answer"]').forEach(input => {
-          input.disabled = true;
+        area.querySelectorAll(".practice-answer").forEach(item => {
+          item.classList.toggle(
+            "selected",
+            item.dataset.option === selectedOption
+          );
         });
 
-        document.getElementById("answerFeedback").innerHTML = `
-          <div class="dashboard-card">
-            <h3>${result.is_correct ? "Correct! 🎉" : "Not quite! Keep learning."}</h3>
-            <p>Correct answer: <strong>${escapeHTML(result.correct_option)}</strong></p>
-            <p>${escapeHTML(result.explanation || "No explanation available.")}</p>
-            <p>Current score: ${score} / ${currentIndex + 1}</p>
-            <button id="nextQuestionBtn">
-              ${currentIndex === questions.length - 1 ? "See Results" : "Next Question →"}
-            </button>
-          </div>
-        `;
-
-        document.getElementById("nextQuestionBtn").onclick = () => {
-          currentIndex++;
-          renderQuestion();
-        };
-
-      } catch (error) {
-        alert("Could not check answer: " + error.message);
-        submitBtn.disabled = false;
-        submitBtn.textContent = "Submit Answer";
-      }
+        document.getElementById("submitPracticeAnswer").disabled = false;
+      };
     });
+
+    document.getElementById("submitPracticeAnswer").onclick =
+      submitAnswer;
+
+    if (window.MathJax?.typesetPromise) {
+      window.MathJax.typesetPromise([area]).catch(console.error);
+    }
+  }
+
+  async function submitAnswer() {
+    if (!selectedOption || answered || checking) return;
+
+    checking = true;
+
+    const submitBtn = document.getElementById("submitPracticeAnswer");
+    submitBtn.disabled = true;
+    submitBtn.textContent = "Checking answer...";
+
+    try {
+      const result = await checkPracticeAnswer(
+        questions[currentIndex].id,
+        selectedOption
+      );
+
+      answered = true;
+      checking = false;
+
+      if (result.is_correct) score++;
+
+      area.querySelectorAll(".practice-answer").forEach(button => {
+        button.disabled = true;
+
+        if (button.dataset.option === result.correct_option) {
+          button.classList.add("correct");
+        } else if (
+          button.dataset.option === selectedOption &&
+          !result.is_correct
+        ) {
+          button.classList.add("wrong");
+        }
+      });
+
+      document.getElementById("liveScore").textContent = score;
+
+      document.getElementById("practiceFeedback").innerHTML = `
+        <div class="practice-feedback ${result.is_correct ? "good" : "bad"}">
+          <h3>${result.is_correct ? "✓ Excellent! Correct answer." : "✕ Not quite. Keep learning!"}</h3>
+          <p>Correct answer: <strong>${escapeHTML(result.correct_option)}</strong></p>
+          <p>${escapeHTML(result.explanation || "No explanation available.")}</p>
+        </div>
+      `;
+
+      submitBtn.textContent = "Answer Submitted";
+      submitBtn.style.display = "none";
+
+      const nextButton = document.createElement("button");
+      nextButton.className = "practice-next";
+      nextButton.textContent =
+        currentIndex === questions.length - 1
+          ? "View Results →"
+          : "Next Question →";
+
+      nextButton.onclick = () => {
+        currentIndex++;
+        renderQuestion();
+      };
+
+      area.appendChild(nextButton);
+
+    } catch (error) {
+      checking = false;
+      submitBtn.disabled = false;
+      submitBtn.textContent = "Try Again";
+      alert("Could not check answer: " + error.message);
+    }
   }
 
   try {
     questions = await loadPracticeQuestions(chapterId);
 
     if (!questions || !questions.length) {
-      area.innerHTML = "<h3>No published questions in this chapter yet.</h3>";
+      area.innerHTML = `
+        <div class="practice-result">
+          <h2>No questions available</h2>
+          <p>There are no published questions in this chapter yet.</p>
+        </div>
+      `;
       return;
     }
 
     renderQuestion();
 
   } catch (error) {
-    area.textContent = "Error loading questions: " + error.message;
+    area.textContent = "Unable to load questions: " + error.message;
   }
 }
+
 
 // ==========================================
 // HTML SECURITY HELPER
