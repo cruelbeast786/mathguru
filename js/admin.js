@@ -370,3 +370,75 @@ export async function deleteLesson(lessonId) {
   if (error) throw error;
   return true;
 }
+export async function loadQuestions() {
+  const { data, error } = await supabase.rpc("admin_list_questions");
+
+  if (error) throw error;
+  return data;
+}
+
+export async function createQuestion(questionData) {
+  const { data, error } = await supabase
+    .from("questions")
+    .insert({
+      chapter_id: questionData.chapter_id,
+      question_text: questionData.question_text,
+      option_a: questionData.option_a,
+      option_b: questionData.option_b,
+      option_c: questionData.option_c,
+      option_d: questionData.option_d,
+      correct_option: questionData.correct_option,
+      explanation: questionData.explanation,
+      difficulty: questionData.difficulty,
+      is_published: false
+    })
+    .select()
+    .single();
+
+  if (error) throw error;
+  return data;
+}
+
+export async function updateQuestion(questionId, questionData) {
+  const { data, error } = await supabase
+    .from("questions")
+    .update({
+      chapter_id: questionData.chapter_id,
+      question_text: questionData.question_text,
+      option_a: questionData.option_a,
+      option_b: questionData.option_b,
+      option_c: questionData.option_c,
+      option_d: questionData.option_d,
+      correct_option: questionData.correct_option,
+      explanation: questionData.explanation,
+      difficulty: questionData.difficulty
+    })
+    .eq("id", questionId)
+    .select()
+    .single();
+
+  if (error) throw error;
+  return data;
+}
+
+export async function updateQuestionStatus(questionId, isPublished) {
+  const { data, error } = await supabase
+    .from("questions")
+    .update({ is_published: isPublished })
+    .eq("id", questionId)
+    .select()
+    .single();
+
+  if (error) throw error;
+  return data;
+}
+
+export async function deleteQuestion(questionId) {
+  const { error } = await supabase
+    .from("questions")
+    .delete()
+    .eq("id", questionId);
+
+  if (error) throw error;
+  return true;
+}
