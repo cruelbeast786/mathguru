@@ -123,3 +123,79 @@ export async function deleteGrade(gradeId) {
   if (error) throw error;
   return true;
 }
+// LOAD CHAPTERS
+export async function loadChapters() {
+  const { data, error } = await supabase
+    .from("chapters")
+    .select(`
+      id,
+      name,
+      description,
+      grade_id,
+      sort_order,
+      is_active,
+      grades (
+        name
+      )
+    `)
+    .order("sort_order", { ascending: true });
+
+  if (error) throw error;
+  return data;
+}
+//CREATE CHAPTERS
+export async function createChapter(chapterData) {
+  const { data, error } = await supabase
+    .from("chapters")
+    .insert({
+      grade_id: chapterData.grade_id,
+      name: chapterData.name,
+      description: chapterData.description,
+      sort_order: chapterData.sort_order ?? 0,
+      is_active: true
+    })
+    .select()
+    .single();
+
+  if (error) throw error;
+  return data;
+}
+//UPDATE CHAPTER
+export async function updateChapter(chapterId, chapterData) {
+  const { data, error } = await supabase
+    .from("chapters")
+    .update({
+      grade_id: chapterData.grade_id,
+      name: chapterData.name,
+      description: chapterData.description,
+      sort_order: chapterData.sort_order
+    })
+    .eq("id", chapterId)
+    .select()
+    .single();
+
+  if (error) throw error;
+  return data;
+}
+//UPDATE CHAPTER STATUS
+export async function updateChapterStatus(chapterId, isActive) {
+  const { data, error } = await supabase
+    .from("chapters")
+    .update({ is_active: isActive })
+    .eq("id", chapterId)
+    .select()
+    .single();
+
+  if (error) throw error;
+  return data;
+}
+//DELETE CHAPTER
+export async function deleteChapter(chapterId) {
+  const { error } = await supabase
+    .from("chapters")
+    .delete()
+    .eq("id", chapterId);
+
+  if (error) throw error;
+  return true;
+}
