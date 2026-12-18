@@ -391,9 +391,8 @@ export async function createQuestion(questionData) {
       explanation: questionData.explanation,
       difficulty: questionData.difficulty,
       is_published: false
-    })
-    .select()
-    .single();
+    });
+    
 
   if (error) throw error;
   return data;
