@@ -199,3 +199,87 @@ export async function deleteChapter(chapterId) {
   if (error) throw error;
   return true;
 }
+//ADD NOTES
+export async function loadNotes() {
+  const { data, error } = await supabase
+    .from("notes")
+    .select(`
+      id,
+      title,
+      content,
+      chapter_id,
+      is_published,
+      created_at,
+      chapters (
+        name,
+        grades (
+          name
+        )
+      )
+    `)
+    .order("created_at", { ascending: false });
+
+  if (error) throw error;
+  return data;
+}
+
+export async function createNote(noteData) {
+  const { data: userData, error: userError } =
+    await supabase.auth.getUser();
+
+  if (userError) throw userError;
+  if (!userData.user) throw new Error("Please log in again.");
+
+  const { data, error } = await supabase
+    .from("notes")
+    .insert({
+      chapter_id: noteData.chapter_id,
+      title: noteData.title,
+      content: noteData.content,
+      created_by: userData.user.id,
+      is_published: false
+    })
+    .select()
+    .single();
+
+  if (error) throw error;
+  return data;
+}
+
+export async function updateNote(noteId, noteData) {
+  const { data, error } = await supabase
+    .from("notes")
+    .update({
+      chapter_id: noteData.chapter_id,
+      title: noteData.title,
+      content: noteData.content
+    })
+    .eq("id", noteId)
+    .select()
+    .single();
+
+  if (error) throw error;
+  return data;
+}
+
+export async function updateNoteStatus(noteId, isPublished) {
+  const { data, error } = await supabase
+    .from("notes")
+    .update({ is_published: isPublished })
+    .eq("id", noteId)
+    .select()
+    .single();
+
+  if (error) throw error;
+  return data;
+}
+
+export async function deleteNote(noteId) {
+  const { error } = await supabase
+    .from("notes")
+    .delete()
+    .eq("id", noteId);
+
+  if (error) throw error;
+  return true;
+}
