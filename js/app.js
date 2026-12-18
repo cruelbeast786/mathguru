@@ -101,12 +101,9 @@ function showDashboard(profile) {
         <section class="dashboard-card">
           <h2>⚙️ Admin Dashboard</h2>
           <p>Manage your MathQuest platform.</p>
-          <button id="manageUsersBtn">
-            👥 Manage Users →
-          </button>
-          <button id="manageGradesBtn">
-            📚 Manage Grades →
-          </button>
+          <button id="manageUsersBtn">👥 Manage Users →</button>
+          <button id="manageGradesBtn">📚 Manage Grades →</button>
+          <button id="manageChaptersBtn">📖 Manage Chapters →</button>
         </section>
       ` : ""}
 
