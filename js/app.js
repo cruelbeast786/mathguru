@@ -20,7 +20,12 @@ import {
   createNote,
   updateNote,
   updateNoteStatus,
-  deleteNote
+  deleteNote,
+  loadLessons,
+createLesson,
+updateLesson,
+updateLessonStatus,
+deleteLesson
 } from "./admin.js";
 
 const app = document.getElementById("app");
@@ -110,6 +115,7 @@ function showDashboard(profile) {
           <button id="manageGradesBtn">📚 Manage Grades →</button>
           <button id="manageChaptersBtn">📖 Manage Chapters →</button>
           <button id="manageNotesBtn">📝 Manage Notes →</button>
+          <button id="manageLessonsBtn">🎥 Manage Lessons →</button>
         </section>
       ` : ""}
 
@@ -152,6 +158,9 @@ function showDashboard(profile) {
     document.getElementById("manageNotesBtn").onclick = () => {
       showNotesManagement(profile);
     };
+    document.getElementById("manageLessonsBtn").onclick = () => {
+      showLessonManagement(profile);
+};
   }
 }
 
