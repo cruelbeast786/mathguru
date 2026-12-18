@@ -421,6 +421,204 @@ async function showUserManagement(profile) {
       "Could not load users: " + error.message;
   }
 }
+//MANAGE GRADES//
+//===========================
+
+async function showGradeManagement(profile) {
+  if (profile.role !== "admin") return;
+
+  app.innerHTML = `
+    <div class="dashboard">
+      <header>
+        <h2>Math<span>Quest.</span></h2>
+        <button id="gradeBackBtn">← Dashboard</button>
+      </header>
+
+      <section class="welcome">
+        <h1>📚 Grade Management</h1>
+        <p>Manage NEB and International grades.</p>
+      </section>
+
+      <section class="dashboard-card">
+        <h2>➕ Add New Grade</h2>
+
+        <form id="gradeForm">
+          <label>Grade Name</label>
+          <input id="gradeName" required
+            placeholder="Example: Grade 10">
+
+          <label>Curriculum</label>
+          <select id="gradeCurriculum">
+            <option value="NEB">NEB</option>
+            <option value="International">International</option>
+          </select>
+
+          <label>Sort Order</label>
+          <input id="gradeOrder" type="number"
+            value="0" required>
+
+          <button type="submit" id="addGradeBtn">
+            Add Grade →
+          </button>
+
+          <p id="gradeMessage"></p>
+        </form>
+      </section>
+
+      <section class="dashboard-card">
+        <h2>Existing Grades</h2>
+        <div id="gradesList">Loading grades...</div>
+      </section>
+    </div>
+  `;
+
+  document.getElementById("gradeBackBtn").onclick = () => {
+    showDashboard(profile);
+  };
+
+  const form = document.getElementById("gradeForm");
+  const message = document.getElementById("gradeMessage");
+  const gradesList = document.getElementById("gradesList");
+
+  let grades = [];
+
+  function renderGrades() {
+    gradesList.innerHTML = grades.length
+      ? grades.map(grade => `
+          <div class="dashboard-card" style="margin-top:12px;">
+            <h3>${escapeHTML(grade.name)}</h3>
+
+            <p>Curriculum: ${escapeHTML(grade.curriculum)}</p>
+            <p>Order: ${escapeHTML(grade.sort_order)}</p>
+            <p>Status: ${grade.is_active ? "Active" : "Inactive"}</p>
+
+            <button class="edit-grade"
+              data-id="${grade.id}">
+              ✏️ Edit
+            </button>
+
+            <button class="toggle-grade"
+              data-id="${grade.id}"
+              data-active="${grade.is_active}">
+              ${grade.is_active ? "Deactivate" : "Activate"}
+            </button>
+
+            <button class="delete-grade"
+              data-id="${grade.id}">
+              🗑️ Delete
+            </button>
+          </div>
+        `).join("")
+      : "<p>No grades added yet.</p>";
+  }
+
+  async function refreshGrades() {
+    grades = await loadGrades();
+    renderGrades();
+  }
+
+  // Add grade
+  form.addEventListener("submit", async e => {
+    e.preventDefault();
+
+    const button = document.getElementById("addGradeBtn");
+    button.disabled = true;
+    button.textContent = "Adding...";
+
+    try {
+      await createGrade({
+        name: document.getElementById("gradeName").value.trim(),
+        curriculum: document.getElementById("gradeCurriculum").value,
+        sort_order: Number(document.getElementById("gradeOrder").value)
+      });
+
+      form.reset();
+      document.getElementById("gradeOrder").value = 0;
+
+      message.textContent = "Grade added successfully!";
+      message.style.color = "green";
+
+      await refreshGrades();
+
+    } catch (error) {
+      message.textContent = error.message;
+      message.style.color = "red";
+
+    } finally {
+      button.disabled = false;
+      button.textContent = "Add Grade →";
+    }
+  });
+
+  // Edit, activate, deactivate and delete
+  gradesList.addEventListener("click", async e => {
+    const button = e.target.closest("button");
+    if (!button) return;
+
+    const gradeId = button.dataset.id;
+    const grade = grades.find(g => String(g.id) === gradeId);
+
+    if (!grade) return;
+
+    try {
+      if (button.classList.contains("edit-grade")) {
+        const name = prompt("Enter grade name:", grade.name);
+        if (name === null || !name.trim()) return;
+
+        const curriculum = prompt(
+          "Enter curriculum (NEB or International):",
+          grade.curriculum
+        );
+
+        if (curriculum === null) return;
+
+        const normalizedCurriculum = curriculum.trim();
+
+        if (!["NEB", "International"].includes(normalizedCurriculum)) {
+          alert("Please enter NEB or International.");
+          return;
+        }
+
+        const order = prompt("Enter sort order:", grade.sort_order);
+        if (order === null || order.trim() === "" || !Number.isFinite(Number(order))) return;
+
+        await updateGrade(gradeId, {
+          name: name.trim(),
+          curriculum: normalizedCurriculum,
+          sort_order: Number(order)
+        });
+
+        alert("Grade updated successfully!");
+      }
+
+      if (button.classList.contains("toggle-grade")) {
+        await updateGradeStatus(gradeId, !grade.is_active);
+        alert("Grade status updated!");
+      }
+
+      if (button.classList.contains("delete-grade")) {
+        if (!confirm(
+          `Delete ${grade.name}? This may fail if chapters are attached.`
+        )) return;
+
+        await deleteGrade(gradeId);
+        alert("Grade deleted successfully!");
+      }
+
+      await refreshGrades();
+
+    } catch (error) {
+      alert("Operation failed: " + error.message);
+    }
+  });
+
+  try {
+    await refreshGrades();
+  } catch (error) {
+    gradesList.textContent =
+      "Could not load grades: " + error.message;
+  }
+}
 
 // ==========================================
 // HTML SECURITY HELPER
