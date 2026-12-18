@@ -624,7 +624,235 @@ async function showGradeManagement(profile) {
       "Could not load grades: " + error.message;
   }
 }
+//CHAPTER MANAGEMENT
+async function showChapterManagement(profile) {
+  if (profile.role !== "admin") return;
 
+  app.innerHTML = `
+    <div class="dashboard">
+      <header>
+        <h2>Math<span>Quest.</span></h2>
+        <button id="chapterBackBtn">← Dashboard</button>
+      </header>
+
+      <section class="welcome">
+        <h1>📖 Chapter Management</h1>
+        <p>Manage chapters under each grade.</p>
+      </section>
+
+      <section class="dashboard-card">
+        <h2>➕ Add New Chapter</h2>
+
+        <form id="chapterForm">
+          <label>Select Grade</label>
+          <select id="chapterGrade" required>
+            <option value="">Loading grades...</option>
+          </select>
+
+          <label>Chapter Name</label>
+          <input id="chapterName" required
+            placeholder="Example: Sets">
+
+          <label>Description</label>
+          <textarea id="chapterDescription"
+            placeholder="Chapter description"></textarea>
+
+          <label>Sort Order</label>
+          <input id="chapterOrder" type="number"
+            value="0" required>
+
+          <button type="submit" id="addChapterBtn">
+            Add Chapter →
+          </button>
+
+          <p id="chapterMessage"></p>
+        </form>
+      </section>
+
+      <section class="dashboard-card">
+        <h2>Existing Chapters</h2>
+
+        <label>Filter by Grade</label>
+        <select id="filterChapterGrade">
+          <option value="">All Grades</option>
+        </select>
+
+        <div id="chaptersList">Loading chapters...</div>
+      </section>
+    </div>
+  `;
+
+  document.getElementById("chapterBackBtn").onclick = () => {
+    showDashboard(profile);
+  };
+
+  const form = document.getElementById("chapterForm");
+  const gradeSelect = document.getElementById("chapterGrade");
+  const filterSelect = document.getElementById("filterChapterGrade");
+  const message = document.getElementById("chapterMessage");
+  const chaptersList = document.getElementById("chaptersList");
+
+  let grades = [];
+  let chapters = [];
+
+  async function loadPageData() {
+    grades = await loadGrades();
+    chapters = await loadChapters();
+
+    gradeSelect.innerHTML = `
+      <option value="">Choose a grade</option>
+      ${grades.map(g => `
+        <option value="${g.id}">
+          ${escapeHTML(g.name)} (${escapeHTML(g.curriculum)})
+        </option>
+      `).join("")}
+    `;
+
+    filterSelect.innerHTML = `
+      <option value="">All Grades</option>
+      ${grades.map(g => `
+        <option value="${g.id}">
+          ${escapeHTML(g.name)}
+        </option>
+      `).join("")}
+    `;
+
+    renderChapters();
+  }
+
+  function renderChapters() {
+    const selectedGrade = filterSelect.value;
+
+    const filtered = chapters.filter(chapter =>
+      !selectedGrade || String(chapter.grade_id) === selectedGrade
+    );
+
+    chaptersList.innerHTML = filtered.length
+      ? filtered.map(chapter => `
+          <div class="dashboard-card" style="margin-top:12px;">
+            <h3>${escapeHTML(chapter.name)}</h3>
+            <p>Grade: ${escapeHTML(chapter.grades?.name || "Unknown")}</p>
+            <p>Description: ${escapeHTML(chapter.description || "None")}</p>
+            <p>Order: ${escapeHTML(chapter.sort_order)}</p>
+            <p>Status: ${chapter.is_active ? "Active" : "Inactive"}</p>
+
+            <button class="edit-chapter" data-id="${chapter.id}">
+              ✏️ Edit
+            </button>
+
+            <button class="toggle-chapter" data-id="${chapter.id}">
+              ${chapter.is_active ? "Deactivate" : "Activate"}
+            </button>
+
+            <button class="delete-chapter" data-id="${chapter.id}">
+              🗑️ Delete
+            </button>
+          </div>
+        `).join("")
+      : "<p>No chapters found.</p>";
+  }
+
+  filterSelect.addEventListener("change", renderChapters);
+
+  form.addEventListener("submit", async e => {
+    e.preventDefault();
+
+    const button = document.getElementById("addChapterBtn");
+    button.disabled = true;
+    button.textContent = "Adding...";
+
+    try {
+      await createChapter({
+        grade_id: Number(gradeSelect.value),
+        name: document.getElementById("chapterName").value.trim(),
+        description: document.getElementById("chapterDescription").value.trim(),
+        sort_order: Number(document.getElementById("chapterOrder").value)
+      });
+
+      form.reset();
+      document.getElementById("chapterOrder").value = 0;
+
+      message.textContent = "Chapter added successfully!";
+      message.style.color = "green";
+
+      await loadPageData();
+    } catch (error) {
+      message.textContent = error.message;
+      message.style.color = "red";
+    } finally {
+      button.disabled = false;
+      button.textContent = "Add Chapter →";
+    }
+  });
+
+  chaptersList.addEventListener("click", async e => {
+    const button = e.target.closest("button");
+    if (!button) return;
+
+    const chapter = chapters.find(
+      c => String(c.id) === button.dataset.id
+    );
+
+    if (!chapter) return;
+
+    try {
+      if (button.classList.contains("edit-chapter")) {
+        const name = prompt("Chapter name:", chapter.name);
+        if (name === null || !name.trim()) return;
+
+        const description = prompt(
+          "Description:",
+          chapter.description || ""
+        );
+        if (description === null) return;
+
+        const gradeId = prompt(
+          "Grade ID:",
+          chapter.grade_id
+        );
+        if (gradeId === null || !grades.some(g => String(g.id) === gradeId.trim())) {
+          alert("Invalid grade ID.");
+          return;
+        }
+
+        const order = prompt("Sort order:", chapter.sort_order);
+        if (order === null || !Number.isFinite(Number(order))) return;
+
+        await updateChapter(chapter.id, {
+          name: name.trim(),
+          description: description.trim(),
+          grade_id: Number(gradeId),
+          sort_order: Number(order)
+        });
+
+        alert("Chapter updated!");
+      }
+
+      if (button.classList.contains("toggle-chapter")) {
+        await updateChapterStatus(chapter.id, !chapter.is_active);
+        alert("Chapter status updated!");
+      }
+
+      if (button.classList.contains("delete-chapter")) {
+        if (!confirm(`Delete chapter "${chapter.name}"?`)) return;
+
+        await deleteChapter(chapter.id);
+        alert("Chapter deleted!");
+      }
+
+      await loadPageData();
+    } catch (error) {
+      alert("Operation failed: " + error.message);
+    }
+  });
+
+  try {
+    await loadPageData();
+  } catch (error) {
+    chaptersList.textContent =
+      "Could not load chapters: " + error.message;
+  }
+}
 // ==========================================
 // HTML SECURITY HELPER
 // ==========================================
