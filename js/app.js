@@ -1933,6 +1933,71 @@ chapters = await loadChapters();
   });
 }
 
+async function showPracticeGrades(profile) {
+  if (profile.role !== "student") {
+    showDashboard(profile);
+    return;
+  }
+
+  app.innerHTML = `
+    <div class="dashboard">
+      <header>
+        <h2>Math<span>Quest.</span></h2>
+        <button id="backBtn">← Dashboard</button>
+      </header>
+
+      <section class="welcome">
+        <p>Practice Arena</p>
+        <h1>Select Your Grade</h1>
+        <p>Choose a grade to explore practice questions.</p>
+      </section>
+
+      <section id="practiceGradeList" class="dashboard-card">
+        Loading grades...
+      </section>
+    </div>
+  `;
+
+  document.getElementById("backBtn").onclick = () => {
+    showDashboard(profile);
+  };
+
+  const container = document.getElementById("practiceGradeList");
+
+  try {
+    const grades = await loadGrades();
+    const activeGrades = grades.filter(g => g.is_active);
+
+    if (!activeGrades.length) {
+      container.innerHTML = "<p>No active grades available.</p>";
+      return;
+    }
+
+    container.innerHTML = activeGrades.map(grade => `
+      <div class="dashboard-card">
+        <h3>${escapeHTML(grade.name)}</h3>
+        <button data-grade-id="${grade.id}">
+          Practice This Grade →
+        </button>
+      </div>
+    `).join("");
+
+    container.addEventListener("click", event => {
+      const button = event.target.closest("[data-grade-id]");
+      if (!button) return;
+
+      showPracticeChapters(
+        profile,
+        button.dataset.gradeId,
+        activeGrades.find(g => String(g.id) === button.dataset.gradeId)?.name
+      );
+    });
+
+  } catch (error) {
+    container.textContent = "Error loading grades: " + error.message;
+  }
+}
+
 // ==========================================
 // HTML SECURITY HELPER
 // ==========================================
