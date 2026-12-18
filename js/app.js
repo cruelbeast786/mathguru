@@ -2409,7 +2409,90 @@ async function showPracticeQuestions(profile, chapterId, chapterName, gradeId, g
     @keyframes practiceSpin {
       to { transform: rotate(360deg); }
     }
+.result-celebration {
+  font-size: 55px;
+  margin-bottom: 18px;
+  animation: practiceEnter .6s ease;
+}
 
+.result-ring {
+  width: 180px;
+  height: 180px;
+  margin: 28px auto;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: conic-gradient(
+    #a78bfa var(--result-percent),
+    #292a43 var(--result-percent)
+  );
+  animation: practiceEnter .7s ease;
+}
+
+.result-ring-inner {
+  width: 150px;
+  height: 150px;
+  border-radius: 50%;
+  background: #131528;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+.result-ring-inner strong {
+  font-size: 42px;
+  color: #c4b5fd;
+}
+
+.result-ring-inner span {
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: #aaa7c0;
+}
+
+.result-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin: 25px 0;
+}
+
+.result-stat {
+  background: #1a1c32;
+  border: 1px solid #343550;
+  border-radius: 14px;
+  padding: 17px 8px;
+}
+
+.result-stat strong {
+  display: block;
+  font-size: 27px;
+  color: #c4b5fd;
+}
+
+.result-stat span {
+  font-size: 12px;
+  color: #aaa7c0;
+}
+
+.result-message {
+  color: #aaa7c0;
+  line-height: 1.7;
+}
+
+.result-back {
+  display: block;
+  width: 100%;
+  margin-top: 12px;
+  padding: 15px;
+  border: 1px solid #393052;
+  border-radius: 14px;
+  background: #19172d;
+  color: #c4b5fd;
+  font-weight: 700;
+  cursor: pointer;
+}
     .practice-result {
       text-align: center;
       padding: 30px 10px;
