@@ -283,3 +283,90 @@ export async function deleteNote(noteId) {
   if (error) throw error;
   return true;
 }
+export async function loadLessons() {
+  const { data, error } = await supabase
+    .from("lessons")
+    .select(`
+      id,
+      chapter_id,
+      title,
+      youtube_url,
+      description,
+      sort_order,
+      is_published,
+      created_at,
+      chapters (
+        name,
+        grades (name)
+      )
+    `)
+    .order("sort_order", { ascending: true });
+
+  if (error) throw error;
+  return data;
+}
+
+export async function createLesson(lessonData) {
+  const { data: userData, error: userError } =
+    await supabase.auth.getUser();
+
+  if (userError) throw userError;
+  if (!userData.user) throw new Error("Please log in again.");
+
+  const { data, error } = await supabase
+    .from("lessons")
+    .insert({
+      chapter_id: lessonData.chapter_id,
+      title: lessonData.title,
+      youtube_url: lessonData.youtube_url,
+      description: lessonData.description,
+      sort_order: lessonData.sort_order ?? 0,
+      created_by: userData.user.id,
+      is_published: false
+    })
+    .select()
+    .single();
+
+  if (error) throw error;
+  return data;
+}
+
+export async function updateLesson(lessonId, lessonData) {
+  const { data, error } = await supabase
+    .from("lessons")
+    .update({
+      chapter_id: lessonData.chapter_id,
+      title: lessonData.title,
+      youtube_url: lessonData.youtube_url,
+      description: lessonData.description,
+      sort_order: lessonData.sort_order
+    })
+    .eq("id", lessonId)
+    .select()
+    .single();
+
+  if (error) throw error;
+  return data;
+}
+
+export async function updateLessonStatus(lessonId, isPublished) {
+  const { data, error } = await supabase
+    .from("lessons")
+    .update({ is_published: isPublished })
+    .eq("id", lessonId)
+    .select()
+    .single();
+
+  if (error) throw error;
+  return data;
+}
+
+export async function deleteLesson(lessonId) {
+  const { error } = await supabase
+    .from("lessons")
+    .delete()
+    .eq("id", lessonId);
+
+  if (error) throw error;
+  return true;
+}
