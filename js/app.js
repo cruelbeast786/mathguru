@@ -135,6 +135,9 @@ function showDashboard(profile) {
     document.getElementById("manageUsersBtn").onclick = () => {
       showUserManagement(profile);
     };
+    document.getElementById("manageGradesBtn").onclick = () => {
+  showGradeManagement(profile);
+    };
   }
 }
 
