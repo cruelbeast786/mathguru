@@ -1177,10 +1177,10 @@ contentInput.addEventListener("input", () => {
 }
 // Lesson Management 
 async function showLessonManagement(profile) {
-  if (profile.role !== "admin") {
-    showDashboard(profile);
-    return;
-  }
+  if (!["admin", "teacher"].includes(profile.role)) {
+  showDashboard(profile);
+  return;
+}
 
   document.getElementById("app").innerHTML = `
     <div class="dashboard">
