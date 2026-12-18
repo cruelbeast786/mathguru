@@ -94,6 +94,9 @@ function showDashboard(profile) {
           <button id="manageUsersBtn">
             👥 Manage Users →
           </button>
+          <button id="manageGradesBtn">
+            📚 Manage Grades →
+          </button>
         </section>
       ` : ""}
 
