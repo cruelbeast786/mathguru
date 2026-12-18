@@ -5,7 +5,12 @@ import {
   loadUsers,
   createUser,
   updateUserStatus,
-  updateUserRole
+  updateUserRole,
+  loadGrades,
+  createGrade,
+  updateGrade,
+  updateGradeStatus,
+  deleteGrade
 } from "./admin.js";
 
 const app = document.getElementById("app");
