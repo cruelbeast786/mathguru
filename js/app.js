@@ -892,6 +892,18 @@ async function showNotesManagement(profile) {
             placeholder="Example: Introduction to Sets">
 
           <label>Note Content</label>
+          <div class="math-toolbar">
+  <button type="button" data-latex="\\frac{}{}">Fraction</button>
+  <button type="button" data-latex="\\sqrt{}">√ Root</button>
+  <button type="button" data-latex="^{}">Power</button>
+  <button type="button" data-latex="_{}">Subscript</button>
+  <button type="button" data-latex="\\sum_{}^{}">Σ Sum</button>
+  <button type="button" data-latex="\\int_{}^{}">∫ Integral</button>
+  <button type="button" data-latex="\\lim_{x\\to}">Limit</button>
+  <button type="button" data-latex="\\pi">π</button>
+  <button type="button" data-latex="\\theta">θ</button>
+  <button type="button" data-latex="\\begin{bmatrix}a&b\\\\c&d\\end{bmatrix}">Matrix</button>
+</div>
           <textarea id="noteContent" required
             rows="12"
             placeholder="Write your mathematics notes here..."></textarea>
