@@ -895,6 +895,12 @@ async function showNotesManagement(profile) {
           <textarea id="noteContent" required
             rows="12"
             placeholder="Write your mathematics notes here..."></textarea>
+            <div class="latex-preview">
+          <h3>Live Mathematics Preview</h3>
+            <div id="latexPreview">
+              Your equations will appear here.
+            </div>
+            </div>
 
           <button type="submit" id="saveNoteBtn">
             Save Note →
@@ -926,6 +932,26 @@ async function showNotesManagement(profile) {
   const titleInput = document.getElementById("noteTitle");
   const contentInput = document.getElementById("noteContent");
   const message = document.getElementById("noteMessage");
+  const latexPreview = document.getElementById("latexPreview");
+
+let previewTimer;
+
+contentInput.addEventListener("input", () => {
+  clearTimeout(previewTimer);
+
+  previewTimer = setTimeout(async () => {
+    latexPreview.textContent = contentInput.value || 
+      "Your equations will appear here.";
+
+    if (window.MathJax?.typesetPromise) {
+      try {
+        await window.MathJax.typesetPromise([latexPreview]);
+      } catch (error) {
+        console.error("MathJax error:", error);
+      }
+    }
+  }, 400);
+});
   const notesList = document.getElementById("notesList");
   const saveButton = document.getElementById("saveNoteBtn");
   const cancelButton = document.getElementById("cancelNoteBtn");
