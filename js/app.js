@@ -2472,47 +2472,82 @@ async function showPracticeQuestions(profile, chapterId, chapterName, gradeId, g
     document.getElementById("liveScore").textContent = score;
   }
 
-  function renderResults() {
-    const percentage = Math.round((score / questions.length) * 100);
+  
+function renderResults() {
+  const total = questions.length;
+  const percentage = Math.round((score / total) * 100);
+  const incorrect = total - score;
 
-    const message = percentage >= 80
-      ? "Outstanding performance!"
-      : percentage >= 50
-        ? "Good effort! Keep improving."
-        : "Every attempt makes you stronger.";
+  const message = percentage >= 80
+    ? "Outstanding performance!"
+    : percentage >= 60
+      ? "Great work! Keep it up."
+      : percentage >= 40
+        ? "Good effort! Keep practising."
+        : "Every practice makes you better!";
 
-    area.innerHTML = `
-      <div class="practice-result">
-        <div class="practice-result-icon">🏆</div>
-        <span class="practice-label">PRACTICE COMPLETED</span>
-        <h2>${message}</h2>
-        <div class="practice-result-score">${percentage}%</div>
-        <p>You answered ${score} out of ${questions.length} questions correctly.</p>
-        <p>Chapter: ${escapeHTML(chapterName)}</p>
-        <button id="retryPracticeBtn" class="practice-next">
-          Practice Again ↻
-        </button>
-        <button id="resultChapterBtn" class="practice-exit">
-          Back to Chapters
-        </button>
+  const emoji = percentage >= 80 ? "🏆"
+    : percentage >= 60 ? "🌟"
+    : percentage >= 40 ? "💪" : "🚀";
+
+  area.innerHTML = `
+    <div class="practice-result">
+      <div class="result-celebration">${emoji}</div>
+      <span class="practice-label">PRACTICE COMPLETED</span>
+      <h2>${message}</h2>
+
+      <div class="result-ring"
+        style="--result-percent:${percentage}%">
+        <div class="result-ring-inner">
+          <strong>${percentage}%</strong>
+          <span>YOUR SCORE</span>
+        </div>
       </div>
-    `;
 
-    document.getElementById("questionCounter").textContent = "COMPLETED";
-    document.getElementById("progressPercent").textContent = "100%";
-    document.getElementById("practiceProgress").style.width = "100%";
+      <div class="result-stats">
+        <div class="result-stat">
+          <strong>${score}</strong>
+          <span>Correct</span>
+        </div>
+        <div class="result-stat">
+          <strong>${incorrect}</strong>
+          <span>Incorrect</span>
+        </div>
+        <div class="result-stat">
+          <strong>${total}</strong>
+          <span>Total</span>
+        </div>
+      </div>
 
-    document.getElementById("retryPracticeBtn").onclick = () => {
-      currentIndex = 0;
-      score = 0;
-      renderQuestion();
-    };
+      <p class="result-message">
+        You completed ${total} questions in
+        ${escapeHTML(chapterName)}.
+      </p>
 
-    document.getElementById("resultChapterBtn").onclick = () => {
-      showPracticeChapters(profile, gradeId, gradeName);
-    };
-  }
+      <button id="retryPracticeBtn" class="practice-next">
+        ↻ Practice Again
+      </button>
 
+      <button id="resultChapterBtn" class="result-back">
+        ← Back to Chapters
+      </button>
+    </div>
+  `;
+
+  document.getElementById("questionCounter").textContent = "COMPLETED";
+  document.getElementById("progressPercent").textContent = "100%";
+  document.getElementById("practiceProgress").style.width = "100%";
+
+  document.getElementById("retryPracticeBtn").onclick = () => {
+    currentIndex = 0;
+    score = 0;
+    renderQuestion();
+  };
+
+  document.getElementById("resultChapterBtn").onclick = () => {
+    showPracticeChapters(profile, gradeId, gradeName);
+  };
+}
   function renderQuestion() {
     answered = false;
     checking = false;
