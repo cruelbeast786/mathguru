@@ -25,7 +25,12 @@ import {
 createLesson,
 updateLesson,
 updateLessonStatus,
-deleteLesson
+deleteLesson,
+  loadQuestions,
+createQuestion,
+updateQuestion,
+updateQuestionStatus,
+deleteQuestion
 } from "./admin.js";
 
 const app = document.getElementById("app");
@@ -182,6 +187,9 @@ if (browseBtn) {
     document.getElementById("manageNotesBtn").onclick = () => {
       showNotesManagement(profile);
     };
+    document.getElementById("manageQuestionsBtn").onclick = () => {
+  showQuestionManagement(profile);
+};
   }
 
   if (isAdmin || isTeacher) {
@@ -1667,6 +1675,250 @@ async function showStudentChapter(
     lessonsContainer.textContent = "Error loading lessons: " + error.message;
   }
 }
+//Questions Management
+
+async function showQuestionManagement(profile) {
+  if (profile.role !== "admin") {
+    showDashboard(profile);
+    return;
+  }
+
+  let questions = [];
+  let chapters = [];
+  let editingId = null;
+
+  app.innerHTML = `
+    <div class="dashboard">
+      <header>
+        <h2>Math<span>Quest.</span></h2>
+        <button id="backBtn">← Dashboard</button>
+      </header>
+
+      <section class="dashboard-card">
+        <h2>🧠 Question Management</h2>
+        <p>Create and manage chapter-wise practice questions.</p>
+
+        <form id="questionForm">
+          <label>Chapter</label>
+          <select id="questionChapter" required>
+            <option value="">Select Chapter</option>
+          </select>
+
+          <label>Question</label>
+          <textarea id="questionText" required></textarea>
+
+          <label>Option A</label>
+          <input id="optionA" required>
+
+          <label>Option B</label>
+          <input id="optionB" required>
+
+          <label>Option C</label>
+          <input id="optionC" required>
+
+          <label>Option D</label>
+          <input id="optionD" required>
+
+          <label>Correct Answer</label>
+          <select id="correctOption" required>
+            <option value="A">Option A</option>
+            <option value="B">Option B</option>
+            <option value="C">Option C</option>
+            <option value="D">Option D</option>
+          </select>
+
+          <label>Explanation</label>
+          <textarea id="questionExplanation"></textarea>
+
+          <label>Difficulty</label>
+          <select id="questionDifficulty">
+            <option value="easy">Easy</option>
+            <option value="medium">Medium</option>
+            <option value="hard">Hard</option>
+          </select>
+
+          <button type="submit" id="saveQuestionBtn">
+            Save Question
+          </button>
+          <button type="button" id="cancelEditBtn" hidden>
+            Cancel Edit
+          </button>
+        </form>
+      </section>
+
+      <section class="dashboard-card">
+        <h2>Existing Questions</h2>
+        <div id="questionList">Loading questions...</div>
+      </section>
+    </div>
+  `;
+
+  document.getElementById("backBtn").onclick = () => {
+    showDashboard(profile);
+  };
+
+  const form = document.getElementById("questionForm");
+  const chapterSelect = document.getElementById("questionChapter");
+  const questionList = document.getElementById("questionList");
+  const saveBtn = document.getElementById("saveQuestionBtn");
+  const cancelBtn = document.getElementById("cancelEditBtn");
+
+  function resetForm() {
+    form.reset();
+    editingId = null;
+    saveBtn.textContent = "Save Question";
+    cancelBtn.hidden = true;
+  }
+
+  function renderQuestions() {
+    if (!questions.length) {
+      questionList.innerHTML = "<p>No questions created yet.</p>";
+      return;
+    }
+
+    questionList.innerHTML = questions.map(q => {
+      const chapter = chapters.find(
+        c => String(c.id) === String(q.chapter_id)
+      );
+
+      return `
+        <div class="dashboard-card">
+          <h3>${escapeHTML(chapter?.name || "Unknown Chapter")}</h3>
+          <p>${escapeHTML(q.question_text)}</p>
+          <p>A. ${escapeHTML(q.option_a)}</p>
+          <p>B. ${escapeHTML(q.option_b)}</p>
+          <p>C. ${escapeHTML(q.option_c)}</p>
+          <p>D. ${escapeHTML(q.option_d)}</p>
+          <p>Correct: ${escapeHTML(q.correct_option)}</p>
+          <p>Difficulty: ${escapeHTML(q.difficulty)}</p>
+          <p>Status: ${q.is_published ? "Published" : "Draft"}</p>
+
+          <button data-action="edit" data-id="${q.id}">
+            Edit
+          </button>
+
+          <button data-action="toggle" data-id="${q.id}">
+            ${q.is_published ? "Unpublish" : "Publish"}
+          </button>
+
+          <button data-action="delete" data-id="${q.id}">
+            Delete
+          </button>
+        </div>
+      `;
+    }).join("");
+  }
+
+  async function refreshQuestions() {
+    questions = await loadQuestions();
+    renderQuestions();
+  }
+
+  try {
+    chapters = await loadChapters();
+
+    chapterSelect.innerHTML =
+      '<option value="">Select Chapter</option>' +
+      chapters.map(c => `
+        <option value="${c.id}">
+          ${escapeHTML(c.name)}
+        </option>
+      `).join("");
+
+    await refreshQuestions();
+  } catch (error) {
+    questionList.textContent =
+      "Loading failed: " + error.message;
+    return;
+  }
+
+  form.addEventListener("submit", async event => {
+    event.preventDefault();
+
+    const questionData = {
+      chapter_id: chapterSelect.value,
+      question_text: document.getElementById("questionText").value.trim(),
+      option_a: document.getElementById("optionA").value.trim(),
+      option_b: document.getElementById("optionB").value.trim(),
+      option_c: document.getElementById("optionC").value.trim(),
+      option_d: document.getElementById("optionD").value.trim(),
+      correct_option: document.getElementById("correctOption").value,
+      explanation: document.getElementById("questionExplanation").value.trim(),
+      difficulty: document.getElementById("questionDifficulty").value
+    };
+
+    try {
+      saveBtn.disabled = true;
+      saveBtn.textContent = "Saving...";
+
+      if (editingId !== null) {
+        await updateQuestion(editingId, questionData);
+      } else {
+        await createQuestion(questionData);
+      }
+
+      resetForm();
+      await refreshQuestions();
+      alert("Question saved successfully!");
+    } catch (error) {
+      alert("Error: " + error.message);
+    } finally {
+      saveBtn.disabled = false;
+      saveBtn.textContent =
+        editingId !== null ? "Update Question" : "Save Question";
+    }
+  });
+
+  cancelBtn.onclick = resetForm;
+
+  questionList.addEventListener("click", async event => {
+    const button = event.target.closest("button[data-action]");
+    if (!button) return;
+
+    const id = button.dataset.id;
+    const action = button.dataset.action;
+    const question = questions.find(q => String(q.id) === id);
+
+    if (!question) return;
+
+    try {
+      if (action === "edit") {
+        editingId = question.id;
+
+        chapterSelect.value = question.chapter_id;
+        document.getElementById("questionText").value = question.question_text;
+        document.getElementById("optionA").value = question.option_a;
+        document.getElementById("optionB").value = question.option_b;
+        document.getElementById("optionC").value = question.option_c;
+        document.getElementById("optionD").value = question.option_d;
+        document.getElementById("correctOption").value = question.correct_option;
+        document.getElementById("questionExplanation").value =
+          question.explanation || "";
+        document.getElementById("questionDifficulty").value =
+          question.difficulty || "easy";
+
+        saveBtn.textContent = "Update Question";
+        cancelBtn.hidden = false;
+        form.scrollIntoView({ behavior: "smooth" });
+      }
+
+      if (action === "toggle") {
+        await updateQuestionStatus(id, !question.is_published);
+        await refreshQuestions();
+      }
+
+      if (action === "delete") {
+        if (!confirm("Delete this question permanently?")) return;
+
+        await deleteQuestion(id);
+        await refreshQuestions();
+      }
+    } catch (error) {
+      alert("Action failed: " + error.message);
+    }
+  });
+}
+
 // ==========================================
 // HTML SECURITY HELPER
 // ==========================================
