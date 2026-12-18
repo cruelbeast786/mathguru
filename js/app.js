@@ -1998,6 +1998,70 @@ async function showPracticeGrades(profile) {
   }
 }
 
+async function showPracticeChapters(profile, gradeId, gradeName) {
+  app.innerHTML = `
+    <div class="dashboard">
+      <header>
+        <h2>Math<span>Quest.</span></h2>
+        <button id="backBtn">← Grades</button>
+      </header>
+
+      <section class="welcome">
+        <p>Practice Arena</p>
+        <h1>${escapeHTML(gradeName || "Grade")}</h1>
+        <p>Select a chapter to begin.</p>
+      </section>
+
+      <section id="practiceChapterList" class="dashboard-card">
+        Loading chapters...
+      </section>
+    </div>
+  `;
+
+  document.getElementById("backBtn").onclick = () => {
+    showPracticeGrades(profile);
+  };
+
+  const container = document.getElementById("practiceChapterList");
+
+  try {
+    const chapters = await loadChapters();
+
+    const activeChapters = chapters.filter(chapter =>
+      String(chapter.grade_id) === String(gradeId) &&
+      chapter.is_active
+    );
+
+    if (!activeChapters.length) {
+      container.innerHTML = "<p>No active chapters available.</p>";
+      return;
+    }
+
+    container.innerHTML = activeChapters.map(chapter => `
+      <div class="dashboard-card">
+        <h3>${escapeHTML(chapter.name)}</h3>
+        <button data-chapter-id="${chapter.id}">
+          Start Practice →
+        </button>
+      </div>
+    `).join("");
+
+    container.addEventListener("click", event => {
+      const button = event.target.closest("[data-chapter-id]");
+      if (!button) return;
+
+      const chapter = activeChapters.find(
+        c => String(c.id) === button.dataset.chapterId
+      );
+
+      showPracticeQuestions(profile, chapter.id, chapter.name, gradeId, gradeName);
+    });
+
+  } catch (error) {
+    container.textContent = "Error loading chapters: " + error.message;
+  }
+}
+
 // ==========================================
 // HTML SECURITY HELPER
 // ==========================================
