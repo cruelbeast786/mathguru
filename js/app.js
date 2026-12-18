@@ -158,7 +158,7 @@ async function showUserManagement(profile) {
           <label>Full Name</label>
           <input id="newFullName" required
             placeholder="Full name">
-
+<label>Username</label>
           <input id="newUsername" type="text"
   required
   autocomplete="new-password"
@@ -169,7 +169,7 @@ async function showUserManagement(profile) {
           <label>Email Address</label>
           <input id="newEmail" type="email"
             required placeholder="Email">
-
+<label>Password</label>
          <input id="newPassword" type="password"
   required
   autocomplete="new-password"
