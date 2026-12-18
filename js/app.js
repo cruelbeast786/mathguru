@@ -159,18 +159,21 @@ async function showUserManagement(profile) {
           <input id="newFullName" required
             placeholder="Full name">
 
-          <label>Username</label>
           <input id="newUsername" type="text"
-            required autocomplete="off"
-            placeholder="Enter username">
+  required
+  autocomplete="new-password"
+  readonly
+  onfocus="this.removeAttribute('readonly')"
+  placeholder="Enter username">
 
           <label>Email Address</label>
           <input id="newEmail" type="email"
             required placeholder="Email">
 
-          <label>Password</label>
-          <input id="newPassword" type="password"
-            required placeholder="Create password">
+         <input id="newPassword" type="password"
+  required
+  autocomplete="new-password"
+  placeholder="Create password">
 
           <label>Role</label>
           <select id="newRole">
