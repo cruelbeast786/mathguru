@@ -1468,6 +1468,204 @@ async function showStudentGrades(profile) {
     gradesList.textContent = "Error loading grades: " + error.message;
   }
 }
+async function showStudentChapters(profile, gradeId, gradeName) {
+  app.innerHTML = `
+    <div class="dashboard">
+      <header>
+        <h2>Math<span>Quest.</span></h2>
+        <button id="backGradesBtn">← Grades</button>
+      </header>
+
+      <section class="welcome">
+        <p>Selected Grade</p>
+        <h1>${escapeHTML(gradeName)}</h1>
+        <p>Explore your mathematics chapters.</p>
+      </section>
+
+      <section class="dashboard-card">
+        <div id="chaptersList">Loading chapters...</div>
+      </section>
+    </div>
+  `;
+
+  document.getElementById("backGradesBtn").onclick = () => {
+    showStudentGrades(profile);
+  };
+
+  const chaptersList = document.getElementById("chaptersList");
+
+  try {
+    const allChapters = await loadChapters();
+
+    const chapters = allChapters.filter(
+      chapter =>
+        Number(chapter.grade_id) === Number(gradeId) &&
+        chapter.is_active
+    );
+
+    if (!chapters.length) {
+      chaptersList.textContent = "No chapters available for this grade yet.";
+      return;
+    }
+
+    chaptersList.innerHTML = chapters.map((chapter, index) => `
+      <div class="chapter-card">
+        <h3>${index + 1}. ${escapeHTML(chapter.name)}</h3>
+        <p>${escapeHTML(chapter.description || "Explore this chapter.")}</p>
+
+        <button
+          class="openChapterBtn"
+          data-id="${chapter.id}"
+          data-name="${escapeHTML(chapter.name)}">
+          Open Chapter →
+        </button>
+      </div>
+    `).join("");
+
+    chaptersList.addEventListener("click", event => {
+      const button = event.target.closest(".openChapterBtn");
+      if (!button) return;
+
+      showStudentChapter(
+        profile,
+        Number(button.dataset.id),
+        button.dataset.name,
+        gradeId,
+        gradeName
+      );
+    });
+
+  } catch (error) {
+    chaptersList.textContent = "Error loading chapters: " + error.message;
+  }
+}
+async function showStudentChapter(
+  profile,
+  chapterId,
+  chapterName,
+  gradeId,
+  gradeName
+) {
+  app.innerHTML = `
+    <div class="dashboard">
+      <header>
+        <h2>Math<span>Quest.</span></h2>
+        <button id="backChaptersBtn">← Chapters</button>
+      </header>
+
+      <section class="welcome">
+        <p>${escapeHTML(gradeName)}</p>
+        <h1>${escapeHTML(chapterName)}</h1>
+        <p>Learn, explore and master mathematics.</p>
+      </section>
+
+      <section class="dashboard-card">
+        <h2>📝 Study Notes</h2>
+        <div id="studentNotes">Loading notes...</div>
+      </section>
+
+      <section class="dashboard-card">
+        <h2>🎥 Video Lessons</h2>
+        <div id="studentLessons">Loading lessons...</div>
+      </section>
+    </div>
+  `;
+
+  document.getElementById("backChaptersBtn").onclick = () => {
+    showStudentChapters(profile, gradeId, gradeName);
+  };
+
+  const notesContainer = document.getElementById("studentNotes");
+  const lessonsContainer = document.getElementById("studentLessons");
+
+  try {
+    const notes = await loadNotes();
+
+    const chapterNotes = notes.filter(note =>
+      Number(note.chapter_id) === Number(chapterId) &&
+      note.is_published
+    );
+
+    if (!chapterNotes.length) {
+      notesContainer.textContent = "No published notes available yet.";
+    } else {
+      notesContainer.innerHTML = chapterNotes.map(note => `
+        <article class="note-card">
+          <h3>${escapeHTML(note.title)}</h3>
+          <div class="student-note-content">${escapeHTML(note.content)}</div>
+        </article>
+      `).join("");
+
+      if (window.MathJax?.typesetPromise) {
+        await window.MathJax.typesetPromise([notesContainer]);
+      }
+    }
+  } catch (error) {
+    notesContainer.textContent = "Error loading notes: " + error.message;
+  }
+
+  try {
+    const lessons = await loadLessons();
+
+    const chapterLessons = lessons.filter(lesson =>
+      Number(lesson.chapter_id) === Number(chapterId) &&
+      lesson.is_published
+    );
+
+    if (!chapterLessons.length) {
+      lessonsContainer.textContent = "No published video lessons available yet.";
+    } else {
+      lessonsContainer.innerHTML = chapterLessons.map(lesson => {
+        let videoId = "";
+
+        try {
+          const url = new URL(lesson.youtube_url);
+
+          if (
+            url.hostname === "youtu.be" ||
+            url.hostname === "www.youtu.be"
+          ) {
+            videoId = url.pathname.split("/")[1];
+          } else if (
+            ["youtube.com", "www.youtube.com", "m.youtube.com"].includes(url.hostname)
+          ) {
+            videoId =
+              url.searchParams.get("v") ||
+              url.pathname.split("/").filter(Boolean)[1];
+          }
+
+          if (!/^[a-zA-Z0-9_-]{11}$/.test(videoId || "")) {
+            videoId = "";
+          }
+        } catch {
+          videoId = "";
+        }
+
+        return `
+          <article class="lesson-card">
+            <h3>${escapeHTML(lesson.title)}</h3>
+            <p>${escapeHTML(lesson.description || "")}</p>
+
+            ${videoId ? `
+              <div class="video-container">
+                <iframe
+                  src="https://www.youtube-nocookie.com/embed/${videoId}"
+                  title="${escapeHTML(lesson.title)}"
+                  loading="lazy"
+                  allowfullscreen>
+                </iframe>
+              </div>
+            ` : `
+              <p>Invalid YouTube video URL.</p>
+            `}
+          </article>
+        `;
+      }).join("");
+    }
+  } catch (error) {
+    lessonsContainer.textContent = "Error loading lessons: " + error.message;
+  }
+}
 // ==========================================
 // HTML SECURITY HELPER
 // ==========================================
