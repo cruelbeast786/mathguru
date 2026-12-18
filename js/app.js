@@ -1175,6 +1175,212 @@ contentInput.addEventListener("input", () => {
       "Could not load notes: " + error.message;
   }
 }
+// Lesson Management 
+async function showLessonManagement(profile) {
+  if (profile.role !== "admin") {
+    showDashboard(profile);
+    return;
+  }
+
+  document.getElementById("app").innerHTML = `
+    <div class="dashboard">
+      <h1>🎥 Manage Video Lessons</h1>
+      <p>Add YouTube lessons to your chapters.</p>
+
+      <button id="backToDashboard">← Back to Dashboard</button>
+
+      <form id="lessonForm">
+        <h2 id="lessonFormTitle">Add New Lesson</h2>
+
+        <label>Chapter</label>
+        <select id="lessonChapter" required>
+          <option value="">Loading chapters...</option>
+        </select>
+
+        <label>Lesson Title</label>
+        <input id="lessonTitle" type="text"
+          placeholder="Enter lesson title" required>
+
+        <label>YouTube Video URL</label>
+        <input id="lessonUrl" type="url"
+          placeholder="https://www.youtube.com/watch?v=..." required>
+
+        <label>Description</label>
+        <textarea id="lessonDescription" rows="3"
+          placeholder="Enter lesson description"></textarea>
+
+        <label>Display Order</label>
+        <input id="lessonOrder" type="number" value="0">
+
+        <button type="submit" id="saveLessonBtn">Save Lesson</button>
+        <button type="button" id="cancelLessonEdit" hidden>Cancel Edit</button>
+
+        <p id="lessonMessage"></p>
+      </form>
+
+      <h2>Existing Lessons</h2>
+      <div id="lessonsList">Loading lessons...</div>
+    </div>
+  `;
+
+  document.getElementById("backToDashboard").onclick = () => {
+    showDashboard(profile);
+  };
+
+  const form = document.getElementById("lessonForm");
+  const chapterSelect = document.getElementById("lessonChapter");
+  const titleInput = document.getElementById("lessonTitle");
+  const urlInput = document.getElementById("lessonUrl");
+  const descriptionInput = document.getElementById("lessonDescription");
+  const orderInput = document.getElementById("lessonOrder");
+  const message = document.getElementById("lessonMessage");
+  const lessonsList = document.getElementById("lessonsList");
+
+  let lessons = [];
+  let chapters = [];
+  let editingLessonId = null;
+
+  function resetForm() {
+    form.reset();
+    editingLessonId = null;
+    document.getElementById("lessonFormTitle").textContent = "Add New Lesson";
+    document.getElementById("saveLessonBtn").textContent = "Save Lesson";
+    document.getElementById("cancelLessonEdit").hidden = true;
+    orderInput.value = 0;
+  }
+
+  function renderLessons() {
+    if (!lessons.length) {
+      lessonsList.innerHTML = "<p>No lessons added yet.</p>";
+      return;
+    }
+
+    lessonsList.innerHTML = lessons.map(lesson => `
+      <div class="lesson-card">
+        <h3>${escapeHTML(lesson.title)}</h3>
+        <p>
+          ${escapeHTML(lesson.chapters?.grades?.name || "")}
+          — ${escapeHTML(lesson.chapters?.name || "Unknown chapter")}
+        </p>
+        <p>${escapeHTML(lesson.description || "")}</p>
+        <p>
+          Status:
+          <strong>${lesson.is_published ? "Published" : "Draft"}</strong>
+        </p>
+        <p>
+          <a href="${escapeHTML(lesson.youtube_url)}"
+             target="_blank" rel="noopener noreferrer">
+            Open YouTube Video
+          </a>
+        </p>
+
+        <button data-action="edit" data-id="${lesson.id}">Edit</button>
+        <button data-action="toggle" data-id="${lesson.id}">
+          ${lesson.is_published ? "Unpublish" : "Publish"}
+        </button>
+        <button data-action="delete" data-id="${lesson.id}">Delete</button>
+      </div>
+    `).join("");
+  }
+
+  async function refreshLessons() {
+    try {
+      lessons = await loadLessons();
+      renderLessons();
+    } catch (error) {
+      lessonsList.textContent = error.message;
+    }
+  }
+
+  try {
+    chapters = await loadChapters();
+
+    chapterSelect.innerHTML = `
+      <option value="">Select a chapter</option>
+      ${chapters.map(chapter => `
+        <option value="${chapter.id}">
+          ${escapeHTML(chapter.grades?.name || "")}
+          — ${escapeHTML(chapter.name)}
+        </option>
+      `).join("")}
+    `;
+
+    await refreshLessons();
+  } catch (error) {
+    message.textContent = error.message;
+  }
+
+  form.addEventListener("submit", async event => {
+    event.preventDefault();
+
+    const lessonData = {
+      chapter_id: Number(chapterSelect.value),
+      title: titleInput.value.trim(),
+      youtube_url: urlInput.value.trim(),
+      description: descriptionInput.value.trim(),
+      sort_order: Number(orderInput.value) || 0
+    };
+
+    try {
+      if (editingLessonId) {
+        await updateLesson(editingLessonId, lessonData);
+        message.textContent = "Lesson updated successfully!";
+      } else {
+        await createLesson(lessonData);
+        message.textContent = "Lesson created successfully!";
+      }
+
+      resetForm();
+      await refreshLessons();
+    } catch (error) {
+      message.textContent = error.message;
+    }
+  });
+
+  document.getElementById("cancelLessonEdit").onclick = resetForm;
+
+  lessonsList.addEventListener("click", async event => {
+    const button = event.target.closest("button[data-action]");
+    if (!button) return;
+
+    const lessonId = Number(button.dataset.id);
+    const action = button.dataset.action;
+    const lesson = lessons.find(item => item.id === lessonId);
+
+    if (!lesson) return;
+
+    try {
+      if (action === "edit") {
+        editingLessonId = lessonId;
+        chapterSelect.value = String(lesson.chapter_id);
+        titleInput.value = lesson.title;
+        urlInput.value = lesson.youtube_url;
+        descriptionInput.value = lesson.description || "";
+        orderInput.value = lesson.sort_order;
+
+        document.getElementById("lessonFormTitle").textContent = "Edit Lesson";
+        document.getElementById("saveLessonBtn").textContent = "Update Lesson";
+        document.getElementById("cancelLessonEdit").hidden = false;
+
+        form.scrollIntoView({ behavior: "smooth" });
+      }
+
+      if (action === "toggle") {
+        await updateLessonStatus(lessonId, !lesson.is_published);
+        await refreshLessons();
+      }
+
+      if (action === "delete") {
+        if (!confirm("Are you sure you want to delete this lesson?")) return;
+
+        await deleteLesson(lessonId);
+        await refreshLessons();
+      }
+    } catch (error) {
+      message.textContent = error.message;
+    }
+  });
+}
 // ==========================================
 // HTML SECURITY HELPER
 // ==========================================
