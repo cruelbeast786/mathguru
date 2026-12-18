@@ -10,17 +10,28 @@ import {
 
 const app = document.getElementById("app");
 
+// ==========================================
+// LOGIN
+// ==========================================
+
 function showLogin(message = "") {
   app.innerHTML = `
     <div class="login-container">
       <div class="login-card">
         <h1>Math<span>Quest.</span></h1>
-        <p class="subtitle">Your mathematics learning journey starts here.</p>
+        <p class="subtitle">
+          Your mathematics learning journey starts here.
+        </p>
+
         <form id="loginForm">
           <label>Email address</label>
-          <input id="email" type="email" required placeholder="Enter your email">
+          <input id="email" type="email" required
+            placeholder="Enter your email">
+
           <label>Password</label>
-          <input id="password" type="password" required placeholder="Enter your password">
+          <input id="password" type="password" required
+            placeholder="Enter your password">
+
           <button type="submit">Sign In →</button>
           <p id="error" class="error">${escapeHTML(message)}</p>
         </form>
@@ -28,25 +39,37 @@ function showLogin(message = "") {
     </div>
   `;
 
-  document.getElementById("loginForm").addEventListener("submit", async e => {
-    e.preventDefault();
-    const button = e.submitter;
-    button.disabled = true;
-    button.textContent = "Signing in...";
+  document.getElementById("loginForm").addEventListener(
+    "submit",
+    async (e) => {
+      e.preventDefault();
 
-    try {
-      const profile = await login(
-        document.getElementById("email").value.trim(),
-        document.getElementById("password").value
-      );
-      showDashboard(profile);
-    } catch (error) {
-      document.getElementById("error").textContent = error.message;
-      button.disabled = false;
-      button.textContent = "Sign In →";
+      const button = e.submitter;
+      button.disabled = true;
+      button.textContent = "Signing in...";
+
+      try {
+        const profile = await login(
+          document.getElementById("email").value.trim(),
+          document.getElementById("password").value
+        );
+
+        showDashboard(profile);
+
+      } catch (error) {
+        document.getElementById("error").textContent =
+          error.message;
+
+        button.disabled = false;
+        button.textContent = "Sign In →";
+      }
     }
-  });
+  );
 }
+
+// ==========================================
+// DASHBOARD
+// ==========================================
 
 function showDashboard(profile) {
   app.innerHTML = `
@@ -59,14 +82,18 @@ function showDashboard(profile) {
       <section class="welcome">
         <p>Welcome back!</p>
         <h1>${escapeHTML(profile.full_name)}</h1>
-        <span class="role">${escapeHTML(profile.role.toUpperCase())}</span>
+        <span class="role">
+          ${escapeHTML(profile.role.toUpperCase())}
+        </span>
       </section>
 
       ${profile.role === "admin" ? `
         <section class="dashboard-card">
           <h2>⚙️ Admin Dashboard</h2>
           <p>Manage your MathQuest platform.</p>
-          <button id="manageUsersBtn">👥 Manage Users →</button>
+          <button id="manageUsersBtn">
+            👥 Manage Users →
+          </button>
         </section>
       ` : ""}
 
@@ -88,22 +115,31 @@ function showDashboard(profile) {
   `;
 
   document.getElementById("logoutBtn").onclick = async () => {
-    await logout();
-    showLogin();
+    try {
+      await logout();
+      showLogin();
+    } catch (error) {
+      alert("Logout failed: " + error.message);
+    }
   };
 
   if (profile.role === "admin") {
-    document.getElementById("manageUsersBtn").onclick =
-      () => showUserManagement(profile);
+    document.getElementById("manageUsersBtn").onclick = () => {
+      showUserManagement(profile);
+    };
   }
 }
 
+// ==========================================
+// USER MANAGEMENT
+// ==========================================
 
 async function showUserManagement(profile) {
   if (profile.role !== "admin") return;
 
   app.innerHTML = `
     <div class="dashboard">
+
       <header>
         <h2>Math<span>Quest.</span></h2>
         <button id="backBtn">← Dashboard</button>
@@ -118,25 +154,23 @@ async function showUserManagement(profile) {
         <h2>➕ Add New User</h2>
 
         <form id="addUserForm">
+
           <label>Full Name</label>
-          <input id="newFullName" required placeholder="Full name">
+          <input id="newFullName" required
+            placeholder="Full name">
 
           <label>Username</label>
-         <input
-  id="newUsername"
-  type="text"
-  required
-  autocomplete="off"
-  placeholder="Enter username"
->
+          <input id="newUsername" type="text"
+            required autocomplete="off"
+            placeholder="Enter username">
 
           <label>Email Address</label>
-          <input id="newEmail" type="email" required placeholder="Email">
+          <input id="newEmail" type="email"
+            required placeholder="Email">
 
-          <label>Password </label>
+          <label>Password</label>
           <input id="newPassword" type="password"
-             required
-            placeholder="Create password">
+            required placeholder="Create password">
 
           <label>Role</label>
           <select id="newRole">
@@ -155,19 +189,21 @@ async function showUserManagement(profile) {
       <section class="dashboard-card">
         <h2>👥 Registered Users</h2>
 
-        <input id="userSearch" type="search"
+        <input
+          id="userSearch"
+          type="search"
           placeholder="Search users..."
-          style="width:100%;padding:14px;margin-bottom:16px;">
+          style="width:100%;padding:14px;margin-bottom:16px;"
+        >
 
         <p id="userMessage">Loading users...</p>
         <div id="usersList"></div>
       </section>
+
     </div>
   `;
 
-  document.getElementById("backBtn").onclick =
-    () => showDashboard(profile);
-
+  // Get HTML elements
   const form = document.getElementById("addUserForm");
   const message = document.getElementById("createMessage");
   const usersList = document.getElementById("usersList");
@@ -175,131 +211,206 @@ async function showUserManagement(profile) {
   const search = document.getElementById("userSearch");
 
   let users = [];
+
+  // Back to dashboard
+  document.getElementById("backBtn").onclick = () => {
+    showDashboard(profile);
+  };
+
+  // ========================================
+  // RENDER USERS
+  // ========================================
+
   function renderUsers() {
-  const term = search.value.trim().toLowerCase();
+    const term = search.value.trim().toLowerCase();
 
-  const filtered = users.filter(user =>
-    (user.full_name || "").toLowerCase().includes(term) ||
-    (user.username || "").toLowerCase().includes(term)
-  );
+    const filtered = users.filter(user =>
+      (user.full_name || "").toLowerCase().includes(term) ||
+      (user.username || "").toLowerCase().includes(term) ||
+      (user.role || "").toLowerCase().includes(term)
+    );
 
-  userMessage.textContent = `${filtered.length} user(s) found`;
+    userMessage.textContent =
+      `${filtered.length} user(s) found`;
 
-  usersList.innerHTML = filtered.length
-    ? filtered.map(user => `
-      <div class="dashboard-card" style="margin-top:12px;">
-        <h3>${escapeHTML(user.full_name)}</h3>
-        <p>Username: ${escapeHTML(user.username)}</p>
-        <p>Role: <strong>${escapeHTML(user.role)}</strong></p>
-        <p>Status: <strong>${escapeHTML(user.status)}</strong></p>
+    usersList.innerHTML = filtered.length
+      ? filtered.map(user => `
+          <div class="dashboard-card" style="margin-top:12px;">
 
-        ${user.id !== profile.id && user.role !== "admin" ? `
-          <button
-            class="status-btn"
-            data-user-id="${escapeHTML(user.id)}"
-            data-status="${user.status === "active" ? "blocked" : "active"}">
-            ${user.status === "active" ? "🔒 Block User" : "🔓 Unblock User"}
-          </button>
+            <h3>${escapeHTML(user.full_name)}</h3>
 
-          <select class="role-select" data-user-id="${escapeHTML(user.id)}">
-            <option value="student" ${user.role === "student" ? "selected" : ""}>Student</option>
-            <option value="teacher" ${user.role === "teacher" ? "selected" : ""}>Teacher</option>
-          </select>
-        ` : "<p>Protected administrator account</p>"}
-      </div>
-    `).join("")
-    : "<p>No users found.</p>";
-}
- form.addEventListener("submit", async e => {
-  e.preventDefault();
+            <p>Username:
+              ${escapeHTML(user.username)}
+            </p>
 
-  const button = document.getElementById("createUserBtn");
-  button.disabled = true;
-  button.textContent = "Creating...";
-  message.textContent = "";
+            <p>Role:
+              <strong>${escapeHTML(user.role)}</strong>
+            </p>
 
-  try {
-    await createUser({
-      full_name: document.getElementById("newFullName").value.trim(),
-      username: document.getElementById("newUsername").value.trim(),
-      email: document.getElementById("newEmail").value.trim(),
-      password: document.getElementById("newPassword").value,
-      role: document.getElementById("newRole").value
-    });
+            <p>Status:
+              <strong>${escapeHTML(user.status)}</strong>
+            </p>
 
-    form.reset();
+            ${
+              user.id !== profile.id && user.role !== "admin"
+              ? `
+                <button
+                  class="status-btn"
+                  data-user-id="${escapeHTML(user.id)}"
+                  data-status="${user.status === "active" ? "blocked" : "active"}">
 
-    message.textContent = "Account created successfully!";
-    message.style.color = "green";
+                  ${user.status === "active"
+                    ? "🔒 Block User"
+                    : "🔓 Unblock User"}
+                </button>
 
-    button.disabled = false;
-    button.textContent = "Create Account →";
+                <select
+                  class="role-select"
+                  data-user-id="${escapeHTML(user.id)}">
 
-    const users = await loadUsers();
-    renderUsers();
+                  <option value="student"
+                    ${user.role === "student" ? "selected" : ""}>
+                    Student
+                  </option>
 
-  } catch (error) {
-    message.textContent = error.message;
-    message.style.color = "red";
+                  <option value="teacher"
+                    ${user.role === "teacher" ? "selected" : ""}>
+                    Teacher
+                  </option>
 
-    button.disabled = false;
-    button.textContent = "Create Account →";
+                </select>
+              `
+              : "<p>Protected administrator account</p>"
+            }
+
+          </div>
+        `).join("")
+      : "<p>No users found.</p>";
   }
-});
 
-  const usersList = document.getElementById("usersList");
-  const userMessage = document.getElementById("userMessage");
-  const search = document.getElementById("userSearch");
+  // ========================================
+  // LOAD USERS
+  // ========================================
 
-  try {
+  async function refreshUsers() {
     users = await loadUsers();
-    search.addEventListener("input", renderUsers);
     renderUsers();
-    usersList.addEventListener("click", async e => {
-      
-usersList.addEventListener("change", async e => {
-  if (!e.target.matches(".role-select")) return;
-
-  const select = e.target;
-  const userId = select.dataset.userId;
-  const role = select.value;
-
-  select.disabled = true;
-
-  try {
-    await updateUserRole(userId, role);
-    alert("User role updated successfully!");
-    await showUserManagement(profile);
-  } catch (error) {
-    alert("Role update failed: " + error.message);
-    await showUserManagement(profile);
   }
-});
 
-  const button = e.target.closest(".status-btn");
+  // ========================================
+  // ADD NEW USER
+  // ========================================
 
-  if (!button) return;
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
 
-  const userId = button.dataset.userId;
-  const status = button.dataset.status;
+    const button = document.getElementById("createUserBtn");
 
-  button.disabled = true;
-  button.textContent = "Updating...";
+    button.disabled = true;
+    button.textContent = "Creating...";
+    message.textContent = "";
 
+    try {
+      await createUser({
+        full_name: document.getElementById("newFullName").value.trim(),
+        username: document.getElementById("newUsername").value.trim(),
+        email: document.getElementById("newEmail").value.trim(),
+        password: document.getElementById("newPassword").value,
+        role: document.getElementById("newRole").value
+      });
+
+      form.reset();
+
+      message.textContent = "Account created successfully!";
+      message.style.color = "green";
+
+      await refreshUsers();
+
+    } catch (error) {
+      message.textContent = error.message;
+      message.style.color = "red";
+
+    } finally {
+      button.disabled = false;
+      button.textContent = "Create Account →";
+    }
+  });
+
+  // ========================================
+  // SEARCH USERS
+  // ========================================
+
+  search.addEventListener("input", renderUsers);
+
+  // ========================================
+  // BLOCK / UNBLOCK USERS
+  // ========================================
+
+  usersList.addEventListener("click", async (e) => {
+    const button = e.target.closest(".status-btn");
+
+    if (!button) return;
+
+    const userId = button.dataset.userId;
+    const status = button.dataset.status;
+
+    button.disabled = true;
+    button.textContent = "Updating...";
+
+    try {
+      await updateUserStatus(userId, status);
+      await refreshUsers();
+
+    } catch (error) {
+      alert("Error: " + error.message);
+      button.disabled = false;
+      button.textContent =
+        status === "blocked" ? "🔒 Block User" : "🔓 Unblock User";
+    }
+  });
+
+  // ========================================
+  // CHANGE USER ROLE
+  // ========================================
+
+  usersList.addEventListener("change", async (e) => {
+    if (!e.target.matches(".role-select")) return;
+
+    const select = e.target;
+    const userId = select.dataset.userId;
+    const role = select.value;
+
+    select.disabled = true;
+
+    try {
+      await updateUserRole(userId, role);
+
+      alert("User role updated successfully!");
+
+      await refreshUsers();
+
+    } catch (error) {
+      alert("Role update failed: " + error.message);
+      await refreshUsers();
+
+    } finally {
+      select.disabled = false;
+    }
+  });
+
+  // Initial loading
   try {
-    await updateUserStatus(userId, status);
-    await showUserManagement(profile);
-  } catch (error) {
-    alert("Error: " + error.message);
-    button.disabled = false;
-  }
-});
+    await refreshUsers();
 
   } catch (error) {
-    userMessage.textContent = "Could not load users: " + error.message;
+    userMessage.textContent =
+      "Could not load users: " + error.message;
   }
 }
 
+// ==========================================
+// HTML SECURITY HELPER
+// ==========================================
 
 function escapeHTML(value) {
   return String(value ?? "").replace(/[&<>"']/g, char => ({
@@ -311,25 +422,35 @@ function escapeHTML(value) {
   })[char]);
 }
 
+// ==========================================
+// RESTORE SESSION
+// ==========================================
+
 async function startApp() {
-  const { data } = await supabase.auth.getSession();
+  try {
+    const { data } = await supabase.auth.getSession();
 
-  if (data.session) {
-    const { data: profile, error } = await supabase
-      .from("profiles")
-      .select("id, full_name, username, role, status")
-      .eq("id", data.session.user.id)
-      .single();
+    if (data.session) {
+      const { data: profile, error } = await supabase
+        .from("profiles")
+        .select("id, full_name, username, role, status")
+        .eq("id", data.session.user.id)
+        .single();
 
-    if (!error && profile && profile.status === "active") {
-      showDashboard(profile);
-      return;
+      if (!error && profile && profile.status === "active") {
+        showDashboard(profile);
+        return;
+      }
+
+      await logout();
     }
 
-    await logout();
-  }
+    showLogin();
 
-  showLogin();
+  } catch (error) {
+    showLogin("Unable to start MathQuest. Please refresh and try again.");
+    console.error("App startup error:", error);
+  }
 }
 
 startApp();
