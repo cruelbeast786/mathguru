@@ -158,7 +158,13 @@ function showDashboard(profile) {
       alert("Logout failed: " + error.message);
     }
   };
+const browseBtn = document.getElementById("browseChaptersBtn");
 
+if (browseBtn) {
+  browseBtn.onclick = () => {
+    showStudentGrades(profile);
+  };
+}
   if (isAdmin) {
     document.getElementById("manageUsersBtn").onclick = () => {
       showUserManagement(profile);
@@ -1400,6 +1406,67 @@ async function showLessonManagement(profile) {
       message.textContent = error.message;
     }
   });
+}
+async function showStudentGrades(profile) {
+  app.innerHTML = `
+    <div class="dashboard">
+      <header>
+        <h2>Math<span>Quest.</span></h2>
+        <button id="backDashboardBtn">← Dashboard</button>
+      </header>
+
+      <section class="welcome">
+        <h1>📚 Choose Your Grade</h1>
+        <p>Select your grade to explore mathematics chapters.</p>
+      </section>
+
+      <section class="dashboard-card">
+        <div id="gradesList">Loading grades...</div>
+      </section>
+    </div>
+  `;
+
+  document.getElementById("backDashboardBtn").onclick = () => {
+    showDashboard(profile);
+  };
+
+  const gradesList = document.getElementById("gradesList");
+
+  try {
+    const grades = await loadGrades();
+
+    if (!grades.length) {
+      gradesList.textContent = "No grades are currently available.";
+      return;
+    }
+
+    gradesList.innerHTML = grades.map(grade => `
+      <div class="grade-card">
+        <h2>${escapeHTML(grade.name)}</h2>
+        <p>${escapeHTML(grade.curriculum || "NEB")}</p>
+        <button
+          class="selectGradeBtn"
+          data-id="${grade.id}"
+          data-name="${escapeHTML(grade.name)}">
+          Explore Chapters →
+        </button>
+      </div>
+    `).join("");
+
+    gradesList.addEventListener("click", event => {
+      const button = event.target.closest(".selectGradeBtn");
+      if (!button) return;
+
+      showStudentChapters(
+        profile,
+        Number(button.dataset.id),
+        button.dataset.name
+      );
+    });
+
+  } catch (error) {
+    gradesList.textContent = "Error loading grades: " + error.message;
+  }
 }
 // ==========================================
 // HTML SECURITY HELPER
