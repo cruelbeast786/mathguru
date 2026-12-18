@@ -122,7 +122,13 @@ async function showUserManagement(profile) {
           <input id="newFullName" required placeholder="Full name">
 
           <label>Username</label>
-          <input id="newUsername" required placeholder="Username">
+         <input
+  id="newUsername"
+  type="text"
+  required
+  autocomplete="off"
+  placeholder="Enter username"
+>
 
           <label>Email Address</label>
           <input id="newEmail" type="email" required placeholder="Email">
