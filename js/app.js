@@ -1815,15 +1815,22 @@ async function showQuestionManagement(profile) {
   }
 
   try {
-    chapters = await loadChapters();
+    const grades = await loadGrades();
+chapters = await loadChapters();
 
     chapterSelect.innerHTML =
-      '<option value="">Select Chapter</option>' +
-      chapters.map(c => `
-        <option value="${c.id}">
-          ${escapeHTML(c.name)}
-        </option>
-      `).join("");
+  '<option value="">Select Grade & Chapter</option>' +
+  chapters.map(c => {
+    const grade = grades.find(
+      g => String(g.id) === String(c.grade_id)
+    );
+
+    return `
+      <option value="${c.id}">
+        ${escapeHTML(grade?.name || "Unknown Grade")} → ${escapeHTML(c.name)}
+      </option>
+    `;
+  }).join("");
 
     await refreshQuestions();
   } catch (error) {
