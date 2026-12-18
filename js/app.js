@@ -165,37 +165,42 @@ async function showUserManagement(profile) {
   const form = document.getElementById("addUserForm");
   const message = document.getElementById("createMessage");
 
-  form.addEventListener("submit", async e => {
-    e.preventDefault();
+ form.addEventListener("submit", async e => {
+  e.preventDefault();
 
-    const button = document.getElementById("createUserBtn");
-    button.disabled = true;
-    button.textContent = "Creating...";
+  const button = document.getElementById("createUserBtn");
+  button.disabled = true;
+  button.textContent = "Creating...";
+  message.textContent = "";
 
-    try {
-      await createUser({
-        full_name: document.getElementById("newFullName").value.trim(),
-        username: document.getElementById("newUsername").value.trim(),
-        email: document.getElementById("newEmail").value.trim(),
-        password: document.getElementById("newPassword").value,
-        role: document.getElementById("newRole").value
-      });
+  try {
+    await createUser({
+      full_name: document.getElementById("newFullName").value.trim(),
+      username: document.getElementById("newUsername").value.trim(),
+      email: document.getElementById("newEmail").value.trim(),
+      password: document.getElementById("newPassword").value,
+      role: document.getElementById("newRole").value
+    });
 
-      message.textContent = "Account created successfully!";
-      message.style.color = "green";
-      form.reset();
+    form.reset();
 
-      await showUserManagement(profile);
-      return;
-
-    } catch (error) {
-      message.textContent = error.message;
-      message.style.color = "red";
-    }
+    message.textContent = "Account created successfully!";
+    message.style.color = "green";
 
     button.disabled = false;
     button.textContent = "Create Account →";
-  });
+
+    const users = await loadUsers();
+    renderUsers();
+
+  } catch (error) {
+    message.textContent = error.message;
+    message.style.color = "red";
+
+    button.disabled = false;
+    button.textContent = "Create Account →";
+  }
+});
 
   const usersList = document.getElementById("usersList");
   const userMessage = document.getElementById("userMessage");
