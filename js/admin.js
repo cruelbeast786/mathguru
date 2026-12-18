@@ -440,3 +440,25 @@ export async function updateQuestionStatus(questionId, isPublished) {
   if (error) throw error;
   return true;
 }
+export async function loadPracticeQuestions(chapterId) {
+  const { data, error } = await supabase.rpc(
+    "get_practice_questions",
+    { p_chapter_id: chapterId }
+  );
+
+  if (error) throw error;
+  return data;
+}
+
+export async function checkPracticeAnswer(questionId, selectedOption) {
+  const { data, error } = await supabase.rpc(
+    "check_practice_answer",
+    {
+      p_question_id: questionId,
+      p_selected_option: selectedOption
+    }
+  );
+
+  if (error) throw error;
+  return data[0];
+}
