@@ -945,26 +945,7 @@ async function showNotesManagement(profile) {
   const contentInput = document.getElementById("noteContent");
   const message = document.getElementById("noteMessage");
   const latexPreview = document.getElementById("latexPreview");
-  document.querySelectorAll(".math-toolbar button").forEach(button => {
-  button.addEventListener("click", () => {
-    const latex = button.dataset.latex;
-
-    const start = contentInput.selectionStart;
-    const end = contentInput.selectionEnd;
-
-    const before = contentInput.value.substring(0, start);
-    const after = contentInput.value.substring(end);
-
-    contentInput.value = before + latex + after;
-
-    const cursorPosition = start + latex.length;
-    contentInput.focus();
-    contentInput.setSelectionRange(cursorPosition, cursorPosition);
-
-    contentInput.dispatchEvent(new Event("input"));
-  });
-});
-
+ 
 let previewTimer;
 
 contentInput.addEventListener("input", () => {
@@ -982,6 +963,25 @@ contentInput.addEventListener("input", () => {
       }
     }
   }, 400);
+});
+   document.querySelectorAll(".math-toolbar button").forEach(button => {
+  button.addEventListener("click", () => {
+    const latex = button.dataset.latex;
+
+    const start = contentInput.selectionStart;
+    const end = contentInput.selectionEnd;
+
+    const before = contentInput.value.substring(0, start);
+    const after = contentInput.value.substring(end);
+
+    contentInput.value = before + latex + after;
+
+    const cursorPosition = start + latex.length;
+    contentInput.focus();
+    contentInput.setSelectionRange(cursorPosition, cursorPosition);
+
+    contentInput.dispatchEvent(new Event("input"));
+  });
 });
   const notesList = document.getElementById("notesList");
   const saveButton = document.getElementById("saveNoteBtn");
