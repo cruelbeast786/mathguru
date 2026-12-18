@@ -420,8 +420,7 @@ export async function updateQuestion(questionId, questionData) {
   return data;
 }
 
-const grades = await loadGrades();
-chapters = await loadChapters();
+
 
 export async function deleteQuestion(questionId) {
   const { error } = await supabase
