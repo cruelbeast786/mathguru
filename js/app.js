@@ -38,6 +38,17 @@ checkPracticeAnswer,
 } from "./admin.js";
 
 const app = document.getElementById("app");
+// MATHQUEST PREMIUM LOADER
+function showLoading(message = "Preparing your learning space...") {
+  app.innerHTML = `
+    <div class="mq-loader">
+      <div class="mq-loader-logo">M<span>Q</span></div>
+      <div class="mq-spinner"></div>
+      <h2>MathQuest</h2>
+      <p>${escapeHTML(message)}</p>
+    </div>
+  `;
+}
 
 // ==========================================
 // LOGIN
