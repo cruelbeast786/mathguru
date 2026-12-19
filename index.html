@@ -880,6 +880,72 @@ body {
 .welcome p {
   color: #dbeafe;
 }
+    /* PREMIUM HEADER */
+.dashboard header {
+  position: sticky;
+  top: 0;
+  z-index: 1001;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 20px;
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(18px);
+  border-bottom: 1px solid rgba(226, 232, 240, 0.8);
+}
+
+.dashboard header h2 {
+  color: #172554;
+  font-size: 23px;
+  font-weight: 850;
+}
+
+.dashboard header h2 span {
+  color: #6366f1;
+}
+
+/* PREMIUM BUTTONS */
+.dashboard-card button {
+  border: none;
+  border-radius: 13px;
+  padding: 12px 18px;
+  margin-top: 10px;
+  background: linear-gradient(135deg, #2563eb, #6366f1);
+  color: white;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 5px 14px rgba(37, 99, 235, 0.20);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.dashboard-card button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 9px 20px rgba(37, 99, 235, 0.28);
+}
+
+.dashboard-card button:active {
+  transform: scale(0.96);
+}
+
+/* MENU BUTTON */
+#menuBtn {
+  background: #eef2ff;
+  color: #3730a3;
+  border: 1px solid #c7d2fe;
+  border-radius: 13px;
+  font-weight: 800;
+  padding: 11px 15px;
+}
+
+/* LOGOUT BUTTON */
+#logoutBtn {
+  background: #fff1f2;
+  color: #e11d48;
+  border: 1px solid #fecdd3;
+  border-radius: 13px;
+  padding: 11px 15px;
+  font-weight: 700;
+}
   </style>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script>
