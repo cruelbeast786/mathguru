@@ -124,6 +124,15 @@ function showDashboard(profile) {
   </div>
 
   <button id="menuDashboardBtn">🏠 Dashboard</button>
+  ${profile.role === "admin" ? `
+  <div class="menu-section-label">ADMINISTRATION</div>
+  <button id="menuUsersBtn">👥 Manage Users</button>
+  <button id="menuGradesBtn">🎓 Manage Grades</button>
+  <button id="menuChaptersBtn">📚 Manage Chapters</button>
+  <button id="menuNotesBtn">📝 Manage Notes</button>
+  <button id="menuLessonsBtn">🎬 Manage Lessons</button>
+  <button id="menuQuestionsBtn">❓ Manage Questions</button>
+` : ""}
 
   ${profile.role === "student" ? `
     <button id="menuCoursesBtn">📚 Browse Courses</button>
