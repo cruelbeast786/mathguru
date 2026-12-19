@@ -2202,6 +2202,52 @@ const recentActivityCards = recentActivity.map(item => {
   </div>
 </div>
 `;
+    const chartCanvas = document.getElementById("chapterProgressChart");
+
+if (chartCanvas) {
+  new Chart(chartCanvas, {
+    type: "bar",
+    data: {
+      labels: progress.map(item => {
+        const chapter = chapters.find(
+          ch => String(ch.id) === String(item.chapter_id)
+        );
+        return chapter?.name || "Chapter " + item.chapter_id;
+      }),
+      datasets: [{
+        label: "Accuracy (%)",
+        data: progress.map(item =>
+          item.questions_attempted
+            ? Math.round(
+                (item.correct_answers / item.questions_attempted) * 100
+              )
+            : 0
+        ),
+        backgroundColor: "#8b5cf6",
+        borderRadius: 8,
+        maxBarThickness: 45
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: {
+        y: {
+          beginAtZero: true,
+          max: 100,
+          ticks: {
+            callback: value => value + "%"
+          }
+        }
+      },
+      plugins: {
+        legend: {
+          display: false
+        }
+      }
+    }
+  });
+}
 
   } catch (error) {
     container.textContent =
