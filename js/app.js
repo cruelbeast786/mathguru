@@ -188,7 +188,31 @@ ${profile.role === "student" ? `
 ` : ""}
     </div>
   `;
+// MENU POPUP TOGGLE
+const menuBtn = document.getElementById("menuBtn");
+const menuPopup = document.getElementById("menuPopup");
 
+menuBtn.onclick = () => {
+  const isOpen = menuPopup.style.display === "block";
+
+  menuPopup.style.display = isOpen ? "none" : "block";
+  menuBtn.setAttribute("aria-expanded", String(!isOpen));
+};
+  // CLOSE MENU WHEN TAPPING OUTSIDE
+document.addEventListener("click", (event) => {
+  if (
+    !menuPopup.contains(event.target) &&
+    !menuBtn.contains(event.target)
+  ) {
+    menuPopup.style.display = "none";
+    menuBtn.setAttribute("aria-expanded", "false");
+  }
+});
+
+// MENU LOGOUT
+document.getElementById("menuLogoutBtn").onclick = () => {
+  document.getElementById("logoutBtn").click();
+};
   document.getElementById("logoutBtn").onclick = async () => {
     try {
       await logout();
