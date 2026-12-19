@@ -2069,20 +2069,33 @@ async function showStudentProgress(profile) {
 
     const chapters = await loadChapters();
 
-    const chapterCards = progress.map(item => {
-      const chapter = chapters.find(
-        ch => String(ch.id) === String(item.chapter_id)
-      );
+   const chapterCards = progress.map(item => {
+  const chapter = chapters.find(
+    ch => String(ch.id) === String(item.chapter_id)
+  );
 
-      return `
-        <div class="dashboard-card">
-          <h3>${escapeHTML(chapter?.name || "Chapter " + item.chapter_id)}</h3>
-          <p>Questions attempted: ${item.questions_attempted}</p>
-          <p>Correct answers: ${item.correct_answers}</p>
-          <p>Score: ${item.total_score}</p>
-        </div>
-      `;
-    }).join("");
+  const chapterAccuracy = item.questions_attempted
+    ? Math.round(
+        (item.correct_answers / item.questions_attempted) * 100
+      )
+    : 0;
+
+  return `
+    <div class="chapter-progress-card">
+      <div class="chapter-progress-header">
+        <h3>${escapeHTML(chapter?.name || "Chapter " + item.chapter_id)}</h3>
+        <strong>${chapterAccuracy}%</strong>
+      </div>
+
+      <div class="progress-track">
+        <div class="progress-fill"
+             style="width: ${chapterAccuracy}%"></div>
+      </div>
+
+      <p>${item.correct_answers} correct out of ${item.questions_attempted} attempted</p>
+    </div>
+  `;
+}).join("");
 
    container.innerHTML = `
   <div class="progress-overview">
