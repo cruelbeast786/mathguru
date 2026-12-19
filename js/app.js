@@ -1950,10 +1950,17 @@ lessonListContainer.style.display = "block";
 backButton.textContent = "← Chapters";
 
       backButton.onclick = () => {
+  selectedLessonSection.style.display = "none";
+
+  document.getElementById("chapterLessonsSection").style.display = "block";
+
+  lessonListContainer.style.display = "block";
+
+  backButton.textContent = "← Chapters";
+
+  backButton.onclick = () => {
     showStudentChapters(profile, gradeId, gradeName);
   };
-
-  window.scrollTo({ top: 0, behavior: "smooth" });
 };
 
       selectedLessonTitle.textContent =
