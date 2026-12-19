@@ -107,3 +107,23 @@
     font-size: 12px;
   }
 }
+/* Abstract Section */
+
+.latex-abstract {
+  background: #f1f5f9;
+  border-left: 4px solid #0f766e;
+  padding: 18px 22px;
+  margin: 25px 0 35px;
+  border-radius: 6px;
+}
+
+.latex-abstract h3 {
+  margin-top: 0;
+  color: #0f766e;
+  font-size: 18px;
+}
+
+.latex-abstract p {
+  margin-bottom: 0;
+  font-style: italic;
+}
