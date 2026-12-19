@@ -2199,9 +2199,13 @@ async function showPracticeChapters(profile, gradeId, gradeName) {
   app.innerHTML = `
     <div class="dashboard">
       <header>
-        <h2>Math<span>Quest.</span></h2>
-        <button id="backBtn">← Grades</button>
-      </header>
+  <h2>Math<span>Quest.</span></h2>
+
+  <div class="progress-header-actions">
+    <button id="refreshProgressBtn">↻ Refresh</button>
+    <button id="backBtn">← Grades</button>
+  </div>
+</header>
 
       <section class="welcome">
         <p>Practice Arena</p>
@@ -2218,9 +2222,10 @@ async function showPracticeChapters(profile, gradeId, gradeName) {
   document.getElementById("backBtn").onclick = () => {
     showPracticeGrades(profile);
   };
-document.getElementById("refreshProgressBtn").onclick = () => {
+  document.getElementById("refreshProgressBtn").onclick = () => {
   showStudentProgress(profile);
 };
+
   const container = document.getElementById("practiceChapterList");
 
   try {
