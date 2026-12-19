@@ -3452,7 +3452,10 @@ function escapeHTML(value) {
 // RESTORE SESSION
 // ==========================================
 
+
 async function startApp() {
+  showLoading("Preparing your learning space...");
+
   try {
     const { data } = await supabase.auth.getSession();
 
@@ -3474,8 +3477,8 @@ async function startApp() {
     showLogin();
 
   } catch (error) {
-    showLogin("Unable to start MathQuest. Please refresh and try again.");
     console.error("App startup error:", error);
+    showLogin("Unable to start MathQuest. Please refresh and try again.");
   }
 }
 
