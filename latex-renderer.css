@@ -233,3 +233,37 @@
     margin: 16px 0;
   }
 }
+/* Compact Definition and Example Boxes */
+
+.latex-document-content .definition-box,
+.latex-document-content .example-box {
+  padding: 12px 16px;
+  margin: 16px 0;
+  border-radius: 7px;
+  line-height: 1.55;
+}
+
+.latex-document-content .definition-box h4,
+.latex-document-content .example-box h4 {
+  font-size: 16px;
+  margin: 0 0 8px;
+}
+
+.latex-document-content .definition-box p,
+.latex-document-content .example-box p {
+  margin: 6px 0;
+}
+
+@media (max-width: 600px) {
+  .latex-document-content .definition-box,
+  .latex-document-content .example-box {
+    padding: 9px 12px;
+    margin: 12px 0;
+    font-size: 14px;
+  }
+
+  .latex-document-content .definition-box h4,
+  .latex-document-content .example-box h4 {
+    font-size: 15px;
+  }
+}
