@@ -2098,6 +2098,19 @@ async function showStudentProgress(profile) {
 }).join("");
 
    container.innerHTML = `
+   <div class="accuracy-ring-card">
+  <h2>Overall Accuracy</h2>
+
+  <div class="accuracy-ring"
+       style="--accuracy: ${accuracy}%">
+    <div class="accuracy-ring-inner">
+      <strong>${accuracy}%</strong>
+      <span>Accuracy</span>
+    </div>
+  </div>
+
+  <p>Your practice performance so far</p>
+</div>
   <div class="progress-overview">
 
     <div class="progress-stat-card">
