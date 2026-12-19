@@ -163,6 +163,23 @@ function convertLatexPageBreaks(text) {
 
   return text;
 }
+function prepareLatexSource(source) {
+  let text = source;
+
+  // Escape HTML before converting supported LaTeX commands
+  text = escapeHTML(text);
+
+  // Remove document setup commands
+  text = removeLatexPreamble(text);
+
+  // Remove common formatting and metadata declarations
+  text = text.replace(
+    /\\(newcommand|renewcommand|definecolor|titleformat|setlength|tcbuselibrary)\b[\s\S]*?(?=\n|$)/g,
+    ""
+  );
+
+  return text;
+}
 // Convert a complete LaTeX lesson into MathQuest HTML
 export function renderLatexDocument(source) {
   if (!source || typeof source !== "string") {
