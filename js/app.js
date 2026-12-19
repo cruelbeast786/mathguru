@@ -50,7 +50,7 @@ function showLoading(message = "Preparing your learning space...") {
   `;
   
 }
-showLoading("Welcome to MathQuest...");
+
 // ==========================================
 // LOGIN
 // ==========================================
