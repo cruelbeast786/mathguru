@@ -1156,6 +1156,53 @@ body {
   font-size: 14px;
   letter-spacing: 0.2px;
 }
+    /* MATHQUEST PREMIUM LOADER */
+.mq-loader {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #172554, #312e81, #1d4ed8);
+  color: white;
+  text-align: center;
+  padding: 20px;
+  box-sizing: border-box;
+}
+
+.mq-loader-logo {
+  font-size: 48px;
+  font-weight: 900;
+  letter-spacing: -3px;
+  margin-bottom: 25px;
+}
+
+.mq-loader-logo span {
+  color: #93c5fd;
+}
+
+.mq-spinner {
+  width: 42px;
+  height: 42px;
+  border: 4px solid rgba(255,255,255,0.2);
+  border-top-color: #93c5fd;
+  border-radius: 50%;
+  animation: mqSpin 0.8s linear infinite;
+}
+
+.mq-loader h2 {
+  margin-top: 22px;
+  font-size: 24px;
+}
+
+.mq-loader p {
+  color: #dbeafe;
+  font-size: 14px;
+}
+
+@keyframes mqSpin {
+  to { transform: rotate(360deg); }
+}
   </style>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script>
