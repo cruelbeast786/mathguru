@@ -206,6 +206,34 @@ ${profile.role === "student" ? `
   </button>
 </section>
 ` : ""}
+${profile.role === "student" ? `
+<nav class="bottom-nav">
+  <button id="navHomeBtn">
+    <span>⌂</span>
+    <small>Home</small>
+  </button>
+
+  <button id="navPracticeBtn">
+    <span>🧠</span>
+    <small>Practice</small>
+  </button>
+
+  <button id="navProgressBtn">
+    <span>📊</span>
+    <small>Progress</small>
+  </button>
+
+  <button id="navAwardsBtn">
+    <span>🏆</span>
+    <small>Awards</small>
+  </button>
+
+  <button id="navProfileBtn">
+    <span>👤</span>
+    <small>Profile</small>
+  </button>
+</nav>
+` : ""}
     </div>
   `;
 // MENU POPUP TOGGLE
