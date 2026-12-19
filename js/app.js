@@ -1930,26 +1930,22 @@ const selectedLessonNotes =
     lessonListContainer.addEventListener("click", async e => {
       const button = e.target.closest(".open-student-lesson");
       if (!button) return;
-
       const selectedNote = chapterLessons.find(
         note => String(note.id) === button.dataset.id
       );
 
       if (!selectedNote) return;
-
+      alert("Lesson clicked!");
       selectedLessonSection.style.display = "block";
-      selectedLessonSection.style.display = "none";
       const backButton = document.getElementById("backChaptersBtn");
+      backButton.textContent = "← Lessons";
+      backButton.onclick = () => {
+      selectedLessonSection.style.display = "none";
+      lessonListContainer.style.display = "block";
 
-backButton.textContent = "← Lessons";
+      backButton.textContent = "← Chapters";
 
-backButton.onclick = () => {
-  selectedLessonSection.style.display = "none";
-  lessonListContainer.style.display = "block";
-
-  backButton.textContent = "← Chapters";
-
-  backButton.onclick = () => {
+      backButton.onclick = () => {
     showStudentChapters(profile, gradeId, gradeName);
   };
 
