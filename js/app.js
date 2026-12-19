@@ -2101,7 +2101,26 @@ async function showStudentProgress(profile) {
     </div>
   `;
 }).join("");
+const recentActivityCards = recentActivity.map(item => {
+  const chapter = chapters.find(
+    ch => String(ch.id) === String(item.chapter_id)
+  );
 
+  const activityDate = item.last_activity
+    ? new Date(item.last_activity).toLocaleString()
+    : "Date unavailable";
+
+  return `
+    <div class="recent-activity-card">
+      <div>
+        <h3>${escapeHTML(chapter?.name || "Chapter " + item.chapter_id)}</h3>
+        <p>${item.correct_answers} correct out of ${item.questions_attempted} attempted</p>
+        <small>${activityDate}</small>
+      </div>
+      <span>📚</span>
+    </div>
+  `;
+}).join("");
    container.innerHTML = `
    <div class="accuracy-ring-card">
   <h2>Overall Accuracy</h2>
