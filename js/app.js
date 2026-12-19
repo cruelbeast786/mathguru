@@ -1936,6 +1936,8 @@ const selectedLessonNotes =
 
       if (!selectedNote) return;
       alert("Lesson clicked!");
+      console.log("Lesson content:", selectedNote.content);
+console.log("Notes element:", selectedLessonNotes);
       selectedLessonSection.style.display = "block";
       const backButton = document.getElementById("backChaptersBtn");
       backButton.textContent = "← Lessons";
