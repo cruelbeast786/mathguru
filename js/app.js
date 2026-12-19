@@ -33,7 +33,8 @@ updateQuestionStatus,
 deleteQuestion,
   loadPracticeQuestions,
 checkPracticeAnswer,
-   loadStudentProgress
+   loadStudentProgress,
+  loadStudentAchievements
 } from "./admin.js";
 
 const app = document.getElementById("app");
