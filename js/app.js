@@ -2042,6 +2042,11 @@ async function showStudentProgress(profile) {
 
   try {
     const progress = await loadStudentProgress();
+    const recentActivity = [...progress]
+  .sort((a, b) =>
+    new Date(b.last_activity) - new Date(a.last_activity)
+  )
+  .slice(0, 5);
 
     if (!progress.length) {
       container.innerHTML = `
