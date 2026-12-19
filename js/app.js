@@ -2028,9 +2028,11 @@ async function showStudentProgress(profile) {
         <p>Track your mathematical learning journey.</p>
       </section>
 
-      <section id="progressContent" class="dashboard-card">
-        Loading your progress...
-      </section>
+     <section id="progressContent">
+  <div class="progress-skeleton"></div>
+  <div class="progress-skeleton"></div>
+  <div class="progress-skeleton"></div>
+</section>
     </div>
   `;
 
