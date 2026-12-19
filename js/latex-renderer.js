@@ -21,6 +21,39 @@ function convertLatexSections(text) {
   return text;
 }
 
+function convertLatexLists(text) {
+  // Convert itemize lists
+  text = text.replace(
+    /\\begin\{itemize\}(?:\[[^\]]*\])?([\s\S]*?)\\end\{itemize\}/g,
+    (_, content) => {
+      const items = content
+        .split(/\\item\b/)
+        .slice(1)
+        .map(item => `<li>${item.trim()}</li>`)
+        .join("");
+
+      return `<ul>${items}</ul>`;
+    }
+  );
+
+  // Convert enumerate lists
+  text = text.replace(
+    /\\begin\{enumerate\}(?:\[[^\]]*\])?([\s\S]*?)\\end\{enumerate\}/g,
+    (_, content) => {
+      const items = content
+        .split(/\\item\b/)
+        .slice(1)
+        .map(item => `<li>${item.trim()}</li>`)
+        .join("");
+
+      return `<ol>${items}</ol>`;
+    }
+  );
+
+  return text;
+}
+
+
 // Convert a complete LaTeX lesson into MathQuest HTML
 export function renderLatexDocument(source) {
   if (!source || typeof source !== "string") {
