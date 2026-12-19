@@ -2084,30 +2084,50 @@ async function showStudentProgress(profile) {
       `;
     }).join("");
 
-    container.innerHTML = `
-      <div class="dashboard-card">
-        <h2>${attempted}</h2>
-        <p>Total Questions Attempted</p>
-      </div>
+   container.innerHTML = `
+  <div class="progress-overview">
 
-      <div class="dashboard-card">
+    <div class="progress-stat-card">
+      <div class="stat-icon">📝</div>
+      <div class="stat-info">
+        <h2>${attempted}</h2>
+        <p>Questions Attempted</p>
+      </div>
+    </div>
+
+    <div class="progress-stat-card">
+      <div class="stat-icon">✅</div>
+      <div class="stat-info">
         <h2>${correct}</h2>
         <p>Correct Answers</p>
       </div>
+    </div>
 
-      <div class="dashboard-card">
+    <div class="progress-stat-card">
+      <div class="stat-icon">🎯</div>
+      <div class="stat-info">
         <h2>${accuracy}%</h2>
         <p>Accuracy</p>
       </div>
+    </div>
 
-      <div class="dashboard-card">
+    <div class="progress-stat-card">
+      <div class="stat-icon">🏆</div>
+      <div class="stat-info">
         <h2>${score}</h2>
         <p>Total Score</p>
       </div>
+    </div>
 
-      <h2>Chapter-wise Progress</h2>
+  </div>
+
+  <div class="chapter-progress-section">
+    <h2>📚 Chapter-wise Progress</h2>
+    <div class="chapter-progress-list">
       ${chapterCards}
-    `;
+    </div>
+  </div>
+`;
 
   } catch (error) {
     container.textContent =
