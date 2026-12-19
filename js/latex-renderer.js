@@ -82,6 +82,32 @@ function convertLatexFormatting(text) {
 }
 
 
+function convertLatexBoxes(text) {
+  // Definition boxes
+  text = text.replace(
+    /\\begin\{defnbox\}(?:\[([^\]]*)\])?([\s\S]*?)\\end\{defnbox\}/g,
+    (_, title, content) => `
+      <div class="definition-box">
+        ${title ? `<h4>${title}</h4>` : ""}
+        ${content}
+      </div>
+    `
+  );
+
+  // Example boxes
+  text = text.replace(
+    /\\begin\{examplebox\}(?:\[([^\]]*)\])?([\s\S]*?)\\end\{examplebox\}/g,
+    (_, title, content) => `
+      <div class="example-box">
+        <h4>${title || "Example"}</h4>
+        ${content}
+      </div>
+    `
+  );
+
+  return text;
+}
+
 // Convert a complete LaTeX lesson into MathQuest HTML
 export function renderLatexDocument(source) {
   if (!source || typeof source !== "string") {
