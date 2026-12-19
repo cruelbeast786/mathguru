@@ -1938,6 +1938,22 @@ const selectedLessonNotes =
       if (!selectedNote) return;
 
       selectedLessonSection.style.display = "block";
+      const backButton = document.getElementById("backChaptersBtn");
+
+backButton.textContent = "← Lessons";
+
+backButton.onclick = () => {
+  selectedLessonSection.style.display = "none";
+  lessonListContainer.style.display = "block";
+
+  backButton.textContent = "← Chapters";
+
+  backButton.onclick = () => {
+    showStudentChapters(profile, gradeId, gradeName);
+  };
+
+  window.scrollTo({ top: 0, behavior: "smooth" });
+};
 
       selectedLessonTitle.textContent =
         `Lesson ${selectedNote.lesson_number || ""}: ${selectedNote.title}`;
