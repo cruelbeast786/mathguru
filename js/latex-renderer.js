@@ -1,6 +1,26 @@
 
 import { escapeHTML } from "./utils.js";
 
+
+function convertLatexSections(text) {
+  text = text.replace(
+    /\\section\*?\{([^{}]*)\}/g,
+    '<h2>$1</h2>'
+  );
+
+  text = text.replace(
+    /\\subsection\*?\{([^{}]*)\}/g,
+    '<h3>$1</h3>'
+  );
+
+  text = text.replace(
+    /\\subsubsection\*?\{([^{}]*)\}/g,
+    '<h4>$1</h4>'
+  );
+
+  return text;
+}
+
 // Convert a complete LaTeX lesson into MathQuest HTML
 export function renderLatexDocument(source) {
   if (!source || typeof source !== "string") {
