@@ -2019,7 +2019,10 @@ async function showStudentProgress(profile) {
     <div class="dashboard">
       <header>
         <h2>Math<span>Quest.</span></h2>
-        <button id="backBtn">← Dashboard</button>
+        <div class="progress-header-actions">
+  <button id="refreshProgressBtn">↻ Refresh</button>
+  <button id="backBtn">← Dashboard</button>
+</div>
       </header>
 
       <section class="welcome">
