@@ -2191,6 +2191,9 @@ const recentActivityCards = recentActivity.map(item => {
     <div class="chapter-progress-list">
       ${chapterCards}
     </div>
+    <div class="chapter-chart-container">
+    <canvas id="chapterProgressChart"></canvas>
+    </div>
   </div>
   <div class="recent-activity-section">
   <h2>🕒 Recent Practice Activity</h2>
