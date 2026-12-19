@@ -397,6 +397,31 @@ if (browseBtn) {
     };
   }
 }
+//Navigation buttons bottom
+// STUDENT BOTTOM NAVIGATION
+if (profile.role === "student") {
+
+  document.getElementById("navHomeBtn").onclick = () => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  document.getElementById("navPracticeBtn").onclick = () => {
+    showPracticeGrades(profile);
+  };
+
+  document.getElementById("navProgressBtn").onclick = () => {
+    showStudentProgress(profile);
+  };
+
+  document.getElementById("navAwardsBtn").onclick = () => {
+    showStudentAchievements(profile);
+  };
+
+  document.getElementById("navProfileBtn").onclick = () => {
+    document.getElementById("menuBtn").click();
+  };
+
+}
 
 // ==========================================
 // USER MANAGEMENT
