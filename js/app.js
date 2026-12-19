@@ -1383,7 +1383,7 @@ contentInput.addEventListener("input", () => {
     : "<p>No lessons created yet.</p>";
 }
 
-  function resetNoteForm() {
+function resetNoteForm() {
   form.reset();
 
   if (window.MathJax?.typesetClear) {
@@ -1394,115 +1394,14 @@ contentInput.addEventListener("input", () => {
 
   editingNoteId = null;
 
-    document.getElementById("noteFormTitle").textContent =
-      "➕ Create New Note";
+  document.getElementById("noteFormTitle").textContent =
+    "➕ Create New Lesson";
 
-    saveButton.textContent = "Save Note →";
-    cancelButton.style.display = "none";
-    message.textContent = "";
-  }
+  saveButton.textContent = "Save Lesson →";
+  cancelButton.style.display = "none";
 
-  cancelButton.onclick = resetNoteForm;
-
-  form.addEventListener("submit", async e => {
-    e.preventDefault();
-
-    saveButton.disabled = true;
-    saveButton.textContent = "Saving...";
-
-    const noteData = {
-  chapter_id: chapterSelect.value,
-  lesson_number: Number(lessonNumberInput.value),
-  title: titleInput.value.trim(),
-  content: contentInput.value,
-  video_url: videoUrlInput.value.trim()
-};
-
-    try {
-      if (editingNoteId) {
-        await updateNote(editingNoteId, noteData);
-        message.textContent = "Note updated successfully!";
-      } else {
-        await createNote(noteData);
-        message.textContent = "Note saved successfully!";
-      }
-
-      message.style.color = "green";
-
-      resetNoteForm();
-      await loadPageData();
-
-    } catch (error) {
-      message.textContent = error.message;
-      message.style.color = "red";
-
-    } finally {
-      saveButton.disabled = false;
-      saveButton.textContent = editingNoteId
-        ? "Update Note →"
-        : "Save Note →";
-    }
-  });
-
-  notesList.addEventListener("click", async e => {
-    const button = e.target.closest("button");
-    if (!button) return;
-
-    const note = notes.find(
-      n => String(n.id) === button.dataset.id
-    );
-
-    if (!note) return;
-
-    try {
-      if (button.classList.contains("edit-note")) {
-        editingNoteId = note.id;
-
-        chapterSelect.value = String(note.chapter_id);
-lessonNumberInput.value = note.lesson_number || "";
-titleInput.value = note.title;
-videoUrlInput.value = note.video_url || "";
-contentInput.value = note.content;
-updateLatexPreview();
-
-        document.getElementById("noteFormTitle").textContent =
-          "✏️ Edit Note";
-
-        saveButton.textContent = "Update Note →";
-        cancelButton.style.display = "inline-block";
-
-        message.textContent = "Editing note...";
-        message.style.color = "blue";
-
-        window.scrollTo({ top: 0, behavior: "smooth" });
-        return;
-      }
-
-      if (button.classList.contains("toggle-note")) {
-        await updateNoteStatus(note.id, !note.is_published);
-        alert("Note publication status updated!");
-      }
-
-      if (button.classList.contains("delete-note")) {
-        if (!confirm(`Delete note "${note.title}"?`)) return;
-
-        await deleteNote(note.id);
-        alert("Note deleted successfully!");
-      }
-
-      await loadPageData();
-
-    } catch (error) {
-      alert("Operation failed: " + error.message);
-    }
-  });
-
-  try {
-    await loadPageData();
-  } catch (error) {
-    notesList.textContent =
-      "Could not load notes: " + error.message;
-  }
+  message.textContent = "";
+  message.style.color = "";
 }
 // Lesson Management 
 async function showLessonManagement(profile) {
