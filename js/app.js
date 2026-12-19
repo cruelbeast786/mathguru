@@ -32,7 +32,8 @@ updateQuestion,
 updateQuestionStatus,
 deleteQuestion,
   loadPracticeQuestions,
-checkPracticeAnswer
+checkPracticeAnswer,
+   loadStudentProgress
 } from "./admin.js";
 
 const app = document.getElementById("app");
@@ -146,12 +147,16 @@ function showDashboard(profile) {
   <button id="browseChaptersBtn">
     📚 Browse Chapters →
   </button>
-</section>
-
-      <section class="dashboard-card">
+<section class="dashboard-card">
   <h3>🧠 Practice</h3>
   <p>Test your mathematical knowledge with chapter-wise questions.</p>
   <button id="practiceBtn">Start Practice →</button>
+</section>
+
+<section class="dashboard-card">
+  <h3>📊 My Progress</h3>
+  <p>Track your practice performance, accuracy and chapter-wise achievements.</p>
+  <button id="progressBtn">View My Progress →</button>
 </section>
     </div>
   `;
@@ -169,6 +174,13 @@ function showDashboard(profile) {
 if (practiceBtn) {
   practiceBtn.onclick = () => {
     showPracticeGrades(profile);
+  };
+}
+  const progressBtn = document.getElementById("progressBtn");
+
+if (progressBtn) {
+  progressBtn.onclick = () => {
+    showStudentProgress(profile);
   };
 }
 const browseBtn = document.getElementById("browseChaptersBtn");
@@ -1997,7 +2009,111 @@ async function showPracticeGrades(profile) {
     container.textContent = "Error loading grades: " + error.message;
   }
 }
+async function showStudentProgress(profile) {
+  if (profile.role !== "student") {
+    showDashboard(profile);
+    return;
+  }
 
+  app.innerHTML = `
+    <div class="dashboard">
+      <header>
+        <h2>Math<span>Quest.</span></h2>
+        <button id="backBtn">← Dashboard</button>
+      </header>
+
+      <section class="welcome">
+        <p>Student Performance</p>
+        <h1>My Progress 📊</h1>
+        <p>Track your mathematical learning journey.</p>
+      </section>
+
+      <section id="progressContent" class="dashboard-card">
+        Loading your progress...
+      </section>
+    </div>
+  `;
+
+  document.getElementById("backBtn").onclick = () => {
+    showDashboard(profile);
+  };
+
+  const container = document.getElementById("progressContent");
+
+  try {
+    const progress = await loadStudentProgress();
+
+    if (!progress.length) {
+      container.innerHTML = `
+        <h3>No progress yet</h3>
+        <p>Start practicing questions to see your performance here.</p>
+      `;
+      return;
+    }
+
+    const attempted = progress.reduce(
+      (sum, item) => sum + item.questions_attempted, 0
+    );
+
+    const correct = progress.reduce(
+      (sum, item) => sum + item.correct_answers, 0
+    );
+
+    const score = progress.reduce(
+      (sum, item) => sum + item.total_score, 0
+    );
+
+    const accuracy = attempted
+      ? Math.round((correct / attempted) * 100)
+      : 0;
+
+    const chapters = await loadChapters();
+
+    const chapterCards = progress.map(item => {
+      const chapter = chapters.find(
+        ch => String(ch.id) === String(item.chapter_id)
+      );
+
+      return `
+        <div class="dashboard-card">
+          <h3>${escapeHTML(chapter?.name || "Chapter " + item.chapter_id)}</h3>
+          <p>Questions attempted: ${item.questions_attempted}</p>
+          <p>Correct answers: ${item.correct_answers}</p>
+          <p>Score: ${item.total_score}</p>
+        </div>
+      `;
+    }).join("");
+
+    container.innerHTML = `
+      <div class="dashboard-card">
+        <h2>${attempted}</h2>
+        <p>Total Questions Attempted</p>
+      </div>
+
+      <div class="dashboard-card">
+        <h2>${correct}</h2>
+        <p>Correct Answers</p>
+      </div>
+
+      <div class="dashboard-card">
+        <h2>${accuracy}%</h2>
+        <p>Accuracy</p>
+      </div>
+
+      <div class="dashboard-card">
+        <h2>${score}</h2>
+        <p>Total Score</p>
+      </div>
+
+      <h2>Chapter-wise Progress</h2>
+      ${chapterCards}
+    `;
+
+  } catch (error) {
+    container.textContent =
+      "Error loading progress: " + error.message;
+  }
+}
 async function showPracticeChapters(profile, gradeId, gradeName) {
   app.innerHTML = `
     <div class="dashboard">
