@@ -123,10 +123,16 @@ function showDashboard(profile) {
     <span>${escapeHTML(profile.role.toUpperCase())}</span>
   </div>
 
-<button id="menuDashboardBtn">🏠 Dashboard</button>
-<button id="menuCoursesBtn">📚 Browse Courses</button>
-<button id="menuPracticeBtn">🧠 Practice Quiz</button>
-<button id="menuLogoutBtn">🚪 Logout</button>
+  <button id="menuDashboardBtn">🏠 Dashboard</button>
+
+  ${profile.role === "student" ? `
+    <button id="menuCoursesBtn">📚 Browse Courses</button>
+    <button id="menuPracticeBtn">🧠 Practice Quiz</button>
+    <button id="menuProgressBtn">📊 My Progress</button>
+    <button id="menuAchievementsBtn">🏆 Achievements</button>
+  ` : ""}
+
+  <button id="menuLogoutBtn">🚪 Logout</button>
 </div>
 
 </header>
@@ -210,20 +216,34 @@ document.addEventListener("click", (event) => {
     menuBtn.setAttribute("aria-expanded", "false");
   }
 });
-  // MENU COURSES
-document.getElementById("menuCoursesBtn").onclick = () => {
-  menuPopup.style.display = "none";
-  menuBtn.setAttribute("aria-expanded", "false");
+// STUDENT MENU HANDLERS
+if (profile.role === "student") {
 
-  showStudentGrades(profile);
-};
-  // MENU PRACTICE
-document.getElementById("menuPracticeBtn").onclick = () => {
-  menuPopup.style.display = "none";
-  menuBtn.setAttribute("aria-expanded", "false");
+  document.getElementById("menuCoursesBtn").onclick = () => {
+    menuPopup.style.display = "none";
+    menuBtn.setAttribute("aria-expanded", "false");
+    showStudentGrades(profile);
+  };
 
-  showPracticeGrades(profile);
-};
+  document.getElementById("menuPracticeBtn").onclick = () => {
+    menuPopup.style.display = "none";
+    menuBtn.setAttribute("aria-expanded", "false");
+    showPracticeGrades(profile);
+  };
+
+  document.getElementById("menuProgressBtn").onclick = () => {
+    menuPopup.style.display = "none";
+    menuBtn.setAttribute("aria-expanded", "false");
+    showStudentProgress(profile);
+  };
+
+  document.getElementById("menuAchievementsBtn").onclick = () => {
+    menuPopup.style.display = "none";
+    menuBtn.setAttribute("aria-expanded", "false");
+    showStudentAchievements(profile);
+  };
+
+}
 // MENU DASHBOARD
 document.getElementById("menuDashboardBtn").onclick = () => {
   menuPopup.style.display = "none";
