@@ -118,6 +118,27 @@ function convertLatexAbstract(text) {
     `
   );
 }
+function removeLatexPreamble(text) {
+  // Remove document class
+  text = text.replace(
+    /\\documentclass(?:\[[^\]]*\])?\{[^}]*\}/g,
+    ""
+  );
+
+  // Remove package imports
+  text = text.replace(
+    /\\usepackage(?:\[[^\]]*\])?\{[^}]*\}/g,
+    ""
+  );
+
+  // Remove document boundaries
+  text = text.replace(
+    /\\begin\{document\}|\\end\{document\}/g,
+    ""
+  );
+
+  return text;
+}
 // Convert a complete LaTeX lesson into MathQuest HTML
 export function renderLatexDocument(source) {
   if (!source || typeof source !== "string") {
