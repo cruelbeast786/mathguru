@@ -334,29 +334,44 @@ if (profile.role === "admin") {
 document.getElementById("menuLogoutBtn").onclick = () => {
   document.getElementById("logoutBtn").click();
 };
-  //Navigation buttons bottom
 // STUDENT BOTTOM NAVIGATION
 if (profile.role === "student") {
 
+  const navButtons = document.querySelectorAll(".bottom-nav button");
+
+  function setActiveNav(button) {
+    navButtons.forEach(btn => btn.classList.remove("active"));
+    button.classList.add("active");
+  }
+
   document.getElementById("navHomeBtn").onclick = () => {
+    setActiveNav(document.getElementById("navHomeBtn"));
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   document.getElementById("navPracticeBtn").onclick = () => {
+    setActiveNav(document.getElementById("navPracticeBtn"));
     showPracticeGrades(profile);
   };
 
   document.getElementById("navProgressBtn").onclick = () => {
+    setActiveNav(document.getElementById("navProgressBtn"));
     showStudentProgress(profile);
   };
 
   document.getElementById("navAwardsBtn").onclick = () => {
+    setActiveNav(document.getElementById("navAwardsBtn"));
     showStudentAchievements(profile);
   };
 
   document.getElementById("navProfileBtn").onclick = () => {
+    setActiveNav(document.getElementById("navProfileBtn"));
     document.getElementById("menuBtn").click();
   };
+
+  // Home is active by default
+  setActiveNav(document.getElementById("navHomeBtn"));
+}
 
 }
   document.getElementById("logoutBtn").onclick = async () => {
