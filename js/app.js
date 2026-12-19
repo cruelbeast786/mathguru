@@ -2310,7 +2310,7 @@ async function showStudentAchievements(profile) {
 
     const achievements = result.achievements || [];
     const earned = result.earned || [];
-
+let currentAchievementFilter = "all";
     const earnedMap = new Map(
       earned.map(item => [item.achievement_id, item])
     );
@@ -2350,39 +2350,70 @@ async function showStudentAchievements(profile) {
       categories[category].push(achievement);
     });
 
-    container.innerHTML = Object.entries(categories).map(
-      ([category, items]) => {
-        const cards = items.map(achievement => {
-          const isEarned = earnedMap.has(achievement.id);
-          const earnedDate = isEarned
-            ? new Date(earnedMap.get(achievement.id).earned_at)
-                .toLocaleDateString()
-            : "Not unlocked yet";
+function renderAchievements() {
+  container.innerHTML = Object.entries(categories).map(
+    ([category, items]) => {
 
-          return `
-            <div class="dashboard-card achievement-card">
-              <div class="achievement-icon">
-                ${escapeHTML(achievement.icon || "🏆")}
-              </div>
-              <h3>${escapeHTML(achievement.name)}</h3>
-              <p>${escapeHTML(achievement.description || "")}</p>
-              <p>⭐ ${achievement.points || 0} Points</p>
-              <span>${isEarned ? "✅ Unlocked" : "🔒 Locked"}</span>
-              <small>${earnedDate}</small>
-            </div>
-          `;
-        }).join("");
+      const filteredItems = items.filter(achievement => {
+        const isEarned = earnedMap.has(achievement.id);
+
+        if (currentAchievementFilter === "earned") return isEarned;
+        if (currentAchievementFilter === "locked") return !isEarned;
+
+        return true;
+      });
+
+      if (!filteredItems.length) return "";
+
+      const cards = filteredItems.map(achievement => {
+        const isEarned = earnedMap.has(achievement.id);
+
+        const earnedDate = isEarned
+          ? new Date(earnedMap.get(achievement.id).earned_at)
+              .toLocaleDateString()
+          : "Not unlocked yet";
 
         return `
-          <section class="achievement-category">
-            <h2>${escapeHTML(category)}</h2>
-            <div class="achievement-grid">
-              ${cards}
+          <div class="dashboard-card achievement-card">
+            <div class="achievement-icon">
+              ${escapeHTML(achievement.icon || "🏆")}
             </div>
-          </section>
+            <h3>${escapeHTML(achievement.name)}</h3>
+            <p>${escapeHTML(achievement.description || "")}</p>
+            <p>⭐ ${achievement.points || 0} Points</p>
+            <span>${isEarned ? "✅ Unlocked" : "🔒 Locked"}</span>
+            <small>${earnedDate}</small>
+          </div>
         `;
-      }
-    ).join("");
+      }).join("");
+
+      return `
+        <section class="achievement-category">
+          <h2>${escapeHTML(category)}</h2>
+          <div class="achievement-grid">${cards}</div>
+        </section>
+      `;
+    }
+  ).join("");
+
+  if (!container.innerHTML) {
+    container.innerHTML = "<p>No achievements in this category.</p>";
+  }
+}
+
+renderAchievements();
+
+document.querySelectorAll(".achievement-filter").forEach(button => {
+  button.onclick = () => {
+    currentAchievementFilter = button.dataset.filter;
+
+    document.querySelectorAll(".achievement-filter").forEach(item => {
+      item.classList.toggle("active", item === button);
+    });
+
+    renderAchievements();
+  };
+});
 
   } catch (error) {
     console.error("Achievement loading error:", error);
