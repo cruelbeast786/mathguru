@@ -127,3 +127,35 @@
   margin-bottom: 0;
   font-style: italic;
 }
+/* Page Breaks and Horizontal Rules */
+
+.latex-page-break {
+  height: 30px;
+  border-bottom: 1px dashed #cbd5e1;
+  margin: 25px 0;
+}
+
+.latex-horizontal-rule {
+  border: 0;
+  border-top: 2px solid #0f766e;
+  margin: 25px 0;
+}
+
+/* Print Support */
+
+@media print {
+  .latex-document {
+    max-width: 100%;
+    margin: 0;
+    padding: 20px;
+    box-shadow: none;
+    border: none;
+  }
+
+  .latex-page-break {
+    break-after: page;
+    border: none;
+    height: 0;
+    margin: 0;
+  }
+}
