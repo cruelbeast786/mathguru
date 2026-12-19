@@ -1941,8 +1941,7 @@ const selectedLessonNotes =
       const backButton = document.getElementById("backChaptersBtn");
       backButton.textContent = "← Lessons";
       backButton.onclick = () => {
-      selectedLessonSection.style.display = "none";
-      lessonListContainer.style.display = "block";
+      
       backButton.textContent = "← Chapters";
 
       backButton.onclick = () => {
