@@ -373,7 +373,7 @@ if (profile.role === "student") {
   setActiveNav(document.getElementById("navHomeBtn"));
 }
 
-}
+
   document.getElementById("logoutBtn").onclick = async () => {
     try {
       await logout();
