@@ -208,7 +208,16 @@ document.addEventListener("click", (event) => {
     menuBtn.setAttribute("aria-expanded", "false");
   }
 });
+// MENU DASHBOARD
+document.getElementById("menuDashboardBtn").onclick = () => {
+  menuPopup.style.display = "none";
+  menuBtn.setAttribute("aria-expanded", "false");
 
+  window.scrollTo({
+    top: 0,
+    behavior: "smooth"
+  });
+};
 // MENU LOGOUT
 document.getElementById("menuLogoutBtn").onclick = () => {
   document.getElementById("logoutBtn").click();
