@@ -308,6 +308,68 @@
   color: #a6a8c2;
   font-size: 13px;
 }
+    /* OVERALL ACCURACY RING */
+
+.accuracy-ring-card {
+  text-align: center;
+  padding: 30px 20px;
+  margin: 25px 0;
+  border-radius: 22px;
+  background: linear-gradient(145deg, #171b3a, #24204b);
+  border: 1px solid rgba(139, 92, 246, 0.3);
+}
+
+.accuracy-ring-card h2 {
+  color: #ffffff;
+  margin-bottom: 25px;
+}
+
+.accuracy-ring {
+  width: 180px;
+  height: 180px;
+  margin: auto;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: conic-gradient(
+    #a78bfa calc(var(--accuracy) * 1%),
+    #303253 0
+  );
+  position: relative;
+}
+
+.accuracy-ring::before {
+  content: "";
+  position: absolute;
+  width: 145px;
+  height: 145px;
+  border-radius: 50%;
+  background: #171b3a;
+}
+
+.accuracy-ring-inner {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+
+.accuracy-ring-inner strong {
+  color: white;
+  font-size: 36px;
+}
+
+.accuracy-ring-inner span {
+  color: #b9a8ed;
+  font-size: 13px;
+}
+
+.accuracy-ring-card > p {
+  margin-top: 20px;
+  color: #a6a8c2;
+  font-size: 14px;
+}
   </style>
   <script>
   window.MathJax = {
