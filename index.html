@@ -1365,6 +1365,22 @@ a {
   margin-top: 10px;
 }
 
+/* MATHQUEST RESPONSIVE CONTENT WIDTH */
+.dashboard .welcome,
+.dashboard .dashboard-card {
+  width: min(1400px, calc(100% - 32px));
+  margin-left: auto;
+  margin-right: auto;
+  box-sizing: border-box;
+}
+
+@media (max-width: 600px) {
+  .dashboard .welcome,
+  .dashboard .dashboard-card {
+    width: calc(100% - 24px);
+  }
+}
+
   </style>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script>
