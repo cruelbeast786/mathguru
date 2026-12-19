@@ -181,6 +181,7 @@ function prepareLatexSource(source) {
   return text;
 }
 // Convert a complete LaTeX lesson into MathQuest HTML
+// Convert a complete LaTeX lesson into MathQuest HTML
 export function renderLatexDocument(source) {
   if (!source || typeof source !== "string") {
     return "<p>No lesson content available.</p>";
@@ -190,28 +191,38 @@ export function renderLatexDocument(source) {
     title: "",
     author: "",
     date: "",
-    content: source
+    content: ""
   };
 
-  // Extract document metadata
+  // Prepare source
   const preparedSource = prepareLatexSource(source);
 
-const title = preparedSource.match(/\\title\{([\s\S]*?)\}/);
-const author = preparedSource.match(/\\author\{([\s\S]*?)\}/);
-const date = preparedSource.match(/\\date\{([\s\S]*?)\}/);
+  // Extract metadata
+  const title = preparedSource.match(/\\title\{([\s\S]*?)\}/);
+  const author = preparedSource.match(/\\author\{([\s\S]*?)\}/);
+  const date = preparedSource.match(/\\date\{([\s\S]*?)\}/);
 
-if (title) document.title = title[1];
-if (author) document.author = author[1];
-if (date) document.date = date[1];
+  if (title) document.title = title[1];
+  if (author) document.author = author[1];
+  if (date) document.date = date[1];
 
-document.content = preparedSource;
+  // Prepare lesson content
+  document.content = preparedSource;
+
+  // Remove metadata commands from lesson body
+  document.content = document.content.replace(
+    /\\(title|author|date)\{[\s\S]*?\}/g,
+    ""
+  );
+
   // Convert supported LaTeX elements
-document.content = convertLatexAbstract(document.content);
-document.content = convertLatexBoxes(document.content);
-document.content = convertLatexLists(document.content);
-document.content = convertLatexSections(document.content);
-document.content = convertLatexFormatting(document.content);
-document.content = convertLatexPageBreaks(document.content);
+  document.content = convertLatexAbstract(document.content);
+  document.content = convertLatexBoxes(document.content);
+  document.content = convertLatexLists(document.content);
+  document.content = convertLatexSections(document.content);
+  document.content = convertLatexFormatting(document.content);
+  document.content = convertLatexPageBreaks(document.content);
+  document.content = convertLatexParagraphs(document.content);
 
   return `
     <article class="latex-document">
