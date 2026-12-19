@@ -144,24 +144,44 @@ function removeLatexPreamble(text) {
 
   return text;
 }
+
 function convertLatexParagraphs(text) {
+  // Protect display mathematics
+  const mathBlocks = [];
+
+  text = text.replace(
+    /\$\$[\s\S]*?\$\$|\\\[[\s\S]*?\\\]/g,
+    match => {
+      const index = mathBlocks.length;
+      mathBlocks.push(match);
+      return `MATHBLOCK${index}END`;
+    }
+  );
+
   // Normalize line endings
   text = text.replace(/\r\n/g, "\n");
 
-  // Split content into blocks using blank lines
+  // Split into paragraphs
   const blocks = text
     .split(/\n\s*\n/)
     .map(block => block.trim())
     .filter(Boolean);
 
-  return blocks.map(block => {
-    // Keep existing HTML block elements outside paragraphs
+  text = blocks.map(block => {
     if (/^<(h[1-6]|ul|ol|div|table|hr|section|article)\b/i.test(block)) {
       return block;
     }
 
     return `<p>${block.replace(/\n/g, " ")}</p>`;
   }).join("\n");
+
+  // Restore mathematical environments
+  text = text.replace(
+    /MATHBLOCK(\d+)END/g,
+    (_, index) => mathBlocks[Number(index)]
+  );
+
+  return text;
 }
 function convertLatexPageBreaks(text) {
   // Convert page break commands
