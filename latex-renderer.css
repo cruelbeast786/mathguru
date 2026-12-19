@@ -267,3 +267,39 @@
     font-size: 15px;
   }
 }
+/* Long Mathematics Documents */
+
+.latex-document {
+  height: auto;
+  min-height: 0;
+  overflow: visible;
+}
+
+.latex-document-content {
+  height: auto;
+  min-height: 0;
+  overflow: visible;
+}
+
+.latex-document-content .definition-box,
+.latex-document-content .example-box,
+.latex-document-content p,
+.latex-document-content ul,
+.latex-document-content ol {
+  height: auto;
+  overflow: visible;
+  break-inside: auto;
+}
+
+.latex-document-content mjx-container {
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+@media print {
+  .latex-document {
+    height: auto;
+    overflow: visible;
+  }
+}
