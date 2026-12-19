@@ -588,6 +588,37 @@
   transition: width 1s ease;
   box-shadow: 0 0 12px rgba(168, 85, 247, 0.5);
 }
+    /* ACHIEVEMENT FILTERS */
+
+.achievement-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 22px 0;
+}
+
+.achievement-filter {
+  padding: 10px 22px;
+  border: 1px solid #494477;
+  border-radius: 25px;
+  background: #171d3a;
+  color: #c4b5fd;
+  cursor: pointer;
+  font-weight: 600;
+  transition: all 0.25s ease;
+}
+
+.achievement-filter:hover {
+  background: #30245c;
+  transform: translateY(-2px);
+}
+
+.achievement-filter.active {
+  background: linear-gradient(135deg, #7c3aed, #9333ea);
+  color: white;
+  border-color: transparent;
+  box-shadow: 0 4px 15px rgba(124, 58, 237, 0.35);
+}
   </style>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script>
