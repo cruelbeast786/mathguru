@@ -1,0 +1,148 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MathQuest LaTeX Tester</title>
+
+  <link rel="stylesheet" href="css/latex-document.css">
+
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']]
+      },
+      svg: { fontCache: 'global' }
+    };
+  </script>
+
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+
+  <style>
+    body {
+      margin: 0;
+      padding: 25px;
+      background: #0f172a;
+      color: white;
+      font-family: Arial, sans-serif;
+    }
+
+    .tester {
+      max-width: 1000px;
+      margin: auto;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 260px;
+      padding: 15px;
+      box-sizing: border-box;
+      background: #1e293b;
+      color: white;
+      border: 1px solid #475569;
+      border-radius: 10px;
+      font-family: monospace;
+      font-size: 14px;
+    }
+
+    button {
+      margin: 12px 0;
+      padding: 13px 22px;
+      border: none;
+      border-radius: 8px;
+      background: #8b5cf6;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    #output {
+      margin-top: 20px;
+      overflow-x: auto;
+    }
+
+    #status {
+      color: #a78bfa;
+    }
+  </style>
+</head>
+
+<body>
+<div class="tester">
+
+  <h1>MathQuest LaTeX Tester</h1>
+  <p>Test your LaTeX lesson independently.</p>
+
+  <textarea id="latexInput">\documentclass{article}
+
+\title{Introduction to Mathematics}
+\author{MathQuest}
+\date{2026}
+
+\begin{document}
+
+\begin{abstract}
+This lesson introduces basic mathematical concepts.
+\end{abstract}
+
+\section{Introduction}
+
+Mathematics is the study of numbers and patterns.
+
+\section{Definition}
+
+\begin{defnbox}[Real Numbers]
+Real numbers include rational and irrational numbers.
+\end{defnbox}
+
+\section{Example}
+
+\begin{examplebox}[Example 1]
+Solve:
+
+$$
+x^2 - 5x + 6 = 0
+$$
+\end{examplebox}
+
+\section{Conclusion}
+
+Mathematics is beautiful!
+
+\end{document}</textarea>
+
+  <button id="renderBtn">Render Lesson</button>
+
+  <p id="status">Ready to test.</p>
+
+  <div id="output"></div>
+
+</div>
+
+<script type="module">
+  import { renderLatexDocument } from "./js/latex-renderer.js";
+
+  const input = document.getElementById("latexInput");
+  const output = document.getElementById("output");
+  const status = document.getElementById("status");
+
+  document.getElementById("renderBtn").addEventListener("click", async () => {
+    try {
+      output.innerHTML = renderLatexDocument(input.value);
+
+      if (window.MathJax?.typesetPromise) {
+        await MathJax.typesetPromise([output]);
+      }
+
+      status.textContent = "Rendering completed.";
+    } catch (error) {
+      status.textContent = "Error: " + error.message;
+      console.error(error);
+    }
+  });
+</script>
+
+</body>
+</html>
