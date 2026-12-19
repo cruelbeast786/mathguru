@@ -125,6 +125,7 @@ function showDashboard(profile) {
 
 <button id="menuDashboardBtn">🏠 Dashboard</button>
 <button id="menuCoursesBtn">📚 Browse Courses</button>
+<button id="menuPracticeBtn">🧠 Practice Quiz</button>
 <button id="menuLogoutBtn">🚪 Logout</button>
 </div>
 
