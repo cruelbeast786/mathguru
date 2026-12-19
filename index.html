@@ -1113,6 +1113,49 @@ body {
     width: min(260px, calc(100vw - 30px));
   }
 }
+    /* PREMIUM CARD INTERACTION */
+.dashboard-card {
+  position: relative;
+  overflow: hidden;
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease,
+    border-color 0.25s ease;
+}
+
+.dashboard-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 4px;
+  height: 100%;
+  background: linear-gradient(180deg, #6366f1, #2563eb);
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.dashboard-card:hover::before {
+  opacity: 1;
+}
+
+.dashboard-card:active {
+  transform: scale(0.985);
+}
+
+/* Better card headings */
+.dashboard-card h2,
+.dashboard-card h3 {
+  letter-spacing: -0.4px;
+}
+
+/* Better button appearance */
+.dashboard-card button {
+  width: 100%;
+  min-height: 46px;
+  font-size: 14px;
+  letter-spacing: 0.2px;
+}
   </style>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script>
