@@ -1203,6 +1203,40 @@ body {
 @keyframes mqSpin {
   to { transform: rotate(360deg); }
 }
+    
+.mq-progress-track {
+  width: min(260px, 75vw);
+  height: 6px;
+  margin-top: 25px;
+  overflow: hidden;
+  border-radius: 20px;
+  background: rgba(255,255,255,0.18);
+}
+
+.mq-progress-bar {
+  width: 35%;
+  height: 100%;
+  border-radius: 20px;
+  background: linear-gradient(90deg, #93c5fd, #c4b5fd);
+  animation: mqProgress 1.5s ease-in-out infinite;
+}
+
+.mq-loading-label {
+  margin-top: 12px;
+  color: #bfdbfe;
+  font-size: 11px;
+  letter-spacing: 0.5px;
+}
+
+@keyframes mqProgress {
+  0% {
+    transform: translateX(-110%);
+  }
+  100% {
+    transform: translateX(300%);
+  }
+}
+
   </style>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script>
