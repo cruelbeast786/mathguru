@@ -53,6 +53,34 @@ function convertLatexLists(text) {
   return text;
 }
 
+function convertLatexFormatting(text) {
+  // Bold text
+  text = text.replace(
+    /\\textbf\{([^{}]*)\}/g,
+    "<strong>$1</strong>"
+  );
+
+  // Italic text
+  text = text.replace(
+    /\\textit\{([^{}]*)\}/g,
+    "<em>$1</em>"
+  );
+
+  // Underlined text
+  text = text.replace(
+    /\\underline\{([^{}]*)\}/g,
+    "<u>$1</u>"
+  );
+
+  // Text inside LaTeX text command
+  text = text.replace(
+    /\\text\{([^{}]*)\}/g,
+    "$1"
+  );
+
+  return text;
+}
+
 
 // Convert a complete LaTeX lesson into MathQuest HTML
 export function renderLatexDocument(source) {
