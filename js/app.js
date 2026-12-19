@@ -1855,7 +1855,7 @@ async function showStudentChapter(
         <p>Learn, explore and master mathematics.</p>
       </section>
 
-           <section class="dashboard-card">
+           <section class="dashboard-card" id="chapterLessonsSection">
         <h2>📚 Chapter Lessons</h2>
         <div id="studentLessonList">
           Loading lessons...
@@ -1937,6 +1937,7 @@ const selectedLessonNotes =
       if (!selectedNote) return;
       selectedLessonSection.style.display = "block";
       lessonListContainer.style.display = "none";
+      document.getElementById("chapterLessonsSection").style.display = "none";
       const backButton = document.getElementById("backChaptersBtn");
       backButton.textContent = "← Lessons";
       backButton.onclick = () => {
