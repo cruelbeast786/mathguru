@@ -2218,7 +2218,9 @@ async function showPracticeChapters(profile, gradeId, gradeName) {
   document.getElementById("backBtn").onclick = () => {
     showPracticeGrades(profile);
   };
-
+document.getElementById("refreshProgressBtn").onclick = () => {
+  showStudentProgress(profile);
+};
   const container = document.getElementById("practiceChapterList");
 
   try {
