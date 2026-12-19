@@ -2255,6 +2255,113 @@ if (chartCanvas) {
       "Error loading progress: " + error.message;
   }
 }
+async function showStudentAchievements(profile) {
+  if (profile.role !== "student") return;
+
+  const app = document.getElementById("app");
+
+  app.innerHTML = `
+    <div class="dashboard-container">
+      <div class="dashboard-header">
+        <div>
+          <h2>🏆 My Achievements</h2>
+          <p>Celebrate your mathematics learning milestones.</p>
+        </div>
+        <button id="backBtn">← Back to Dashboard</button>
+      </div>
+
+      <div id="achievementSummary"></div>
+      <div id="achievementContent">
+        <p>Loading achievements...</p>
+      </div>
+    </div>
+  `;
+
+  document.getElementById("backBtn").onclick = () => {
+    showDashboard(profile);
+  };
+
+  const container = document.getElementById("achievementContent");
+  const summary = document.getElementById("achievementSummary");
+
+  try {
+    const result = await loadStudentAchievements();
+
+    const achievements = result.achievements || [];
+    const earned = result.earned || [];
+
+    const earnedMap = new Map(
+      earned.map(item => [item.achievement_id, item])
+    );
+
+    const earnedCount = earned.length;
+    const totalCount = achievements.length;
+    const totalPoints = achievements
+      .filter(a => earnedMap.has(a.id))
+      .reduce((sum, a) => sum + (a.points || 0), 0);
+
+    summary.innerHTML = `
+      <div class="dashboard-card">
+        <h3>🏅 Achievement Summary</h3>
+        <h2>${earnedCount} / ${totalCount}</h2>
+        <p>Achievements unlocked</p>
+        <h3>⭐ ${totalPoints} Points</h3>
+      </div>
+    `;
+
+    const categories = {};
+
+    achievements.forEach(achievement => {
+      const category = achievement.name.split(" - ")[0];
+
+      if (!categories[category]) {
+        categories[category] = [];
+      }
+
+      categories[category].push(achievement);
+    });
+
+    container.innerHTML = Object.entries(categories).map(
+      ([category, items]) => {
+        const cards = items.map(achievement => {
+          const isEarned = earnedMap.has(achievement.id);
+          const earnedDate = isEarned
+            ? new Date(earnedMap.get(achievement.id).earned_at)
+                .toLocaleDateString()
+            : "Not unlocked yet";
+
+          return `
+            <div class="dashboard-card achievement-card">
+              <div class="achievement-icon">
+                ${escapeHTML(achievement.icon || "🏆")}
+              </div>
+              <h3>${escapeHTML(achievement.name)}</h3>
+              <p>${escapeHTML(achievement.description || "")}</p>
+              <p>⭐ ${achievement.points || 0} Points</p>
+              <span>${isEarned ? "✅ Unlocked" : "🔒 Locked"}</span>
+              <small>${earnedDate}</small>
+            </div>
+          `;
+        }).join("");
+
+        return `
+          <section class="achievement-category">
+            <h2>${escapeHTML(category)}</h2>
+            <div class="achievement-grid">
+              ${cards}
+            </div>
+          </section>
+        `;
+      }
+    ).join("");
+
+  } catch (error) {
+    console.error("Achievement loading error:", error);
+    container.innerHTML = `
+      <p>Unable to load achievements. Please try again.</p>
+    `;
+  }
+}
 async function showPracticeChapters(profile, gradeId, gradeName) {
   app.innerHTML = `
     <div class="dashboard">
