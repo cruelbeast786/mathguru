@@ -107,9 +107,27 @@ function showDashboard(profile) {
   app.innerHTML = `
     <div class="dashboard">
       <header>
-        <h2>Math<span>Quest.</span></h2>
-        <button id="logoutBtn">Logout</button>
-      </header>
+  <h2>Math<span>Quest.</span></h2>
+
+  <div class="header-actions">
+    <button id="menuBtn" type="button">
+      ☰ MENU
+    </button>
+
+    <button id="logoutBtn">Logout</button>
+  </div>
+
+<div id="menuPopup" class="menu-popup">
+  <div class="menu-popup-header">
+    <strong>MathQuest Menu</strong>
+    <span>${escapeHTML(profile.role.toUpperCase())}</span>
+  </div>
+
+  <button id="menuDashboardBtn">🏠 Dashboard</button>
+  <button id="menuLogoutBtn">🚪 Logout</button>
+</div>
+
+</header>
 
       <section class="welcome">
         <p>Welcome back!</p>
@@ -148,12 +166,13 @@ function showDashboard(profile) {
   <button id="browseChaptersBtn">
     📚 Browse Chapters →
   </button>
+  </section>
 <section class="dashboard-card">
   <h3>🧠 Practice</h3>
   <p>Test your mathematical knowledge with chapter-wise questions.</p>
   <button id="practiceBtn">Start Practice →</button>
 </section>
-
+${profile.role === "student" ? `
 <section class="dashboard-card">
   <h3>📊 My Progress</h3>
   <p>Track your practice performance, accuracy and chapter-wise achievements.</p>
@@ -166,6 +185,7 @@ function showDashboard(profile) {
     View Achievements →
   </button>
 </section>
+` : ""}
     </div>
   `;
 
