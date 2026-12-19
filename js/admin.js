@@ -450,6 +450,7 @@ export async function loadPracticeQuestions(chapterId) {
   return data;
 }
 
+
 export async function checkPracticeAnswer(questionId, selectedOption) {
   const { data, error } = await supabase.rpc(
     "check_practice_answer",
@@ -460,8 +461,21 @@ export async function checkPracticeAnswer(questionId, selectedOption) {
   );
 
   if (error) throw error;
-  return data[0];
+
+  const answer = data[0];
+
+  // Check and award newly earned achievements
+  const { error: achievementError } = await supabase.rpc(
+    "award_student_achievements"
+  );
+
+  if (achievementError) {
+    console.error("Achievement awarding failed:", achievementError);
+  }
+
+  return answer;
 }
+
 
 export async function loadStudentProgress() {
   const { data, error } = await supabase
