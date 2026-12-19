@@ -148,6 +148,21 @@ function convertLatexParagraphs(text) {
 
   return `<p>${text}</p>`;
 }
+function convertLatexPageBreaks(text) {
+  // Convert page break commands
+  text = text.replace(
+    /\\(newpage|clearpage|pagebreak)\b/g,
+    '<div class="latex-page-break"></div>'
+  );
+
+  // Convert horizontal rules
+  text = text.replace(
+    /\\hrule\b/g,
+    '<hr class="latex-horizontal-rule">'
+  );
+
+  return text;
+}
 // Convert a complete LaTeX lesson into MathQuest HTML
 export function renderLatexDocument(source) {
   if (!source || typeof source !== "string") {
