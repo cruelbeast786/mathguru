@@ -123,8 +123,9 @@ function showDashboard(profile) {
     <span>${escapeHTML(profile.role.toUpperCase())}</span>
   </div>
 
-  <button id="menuDashboardBtn">🏠 Dashboard</button>
-  <button id="menuLogoutBtn">🚪 Logout</button>
+<button id="menuDashboardBtn">🏠 Dashboard</button>
+<button id="menuCoursesBtn">📚 Browse Courses</button>
+<button id="menuLogoutBtn">🚪 Logout</button>
 </div>
 
 </header>
