@@ -1938,6 +1938,7 @@ const selectedLessonNotes =
       if (!selectedNote) return;
 
       selectedLessonSection.style.display = "block";
+      selectedLessonSection.style.display = "none";
       const backButton = document.getElementById("backChaptersBtn");
 
 backButton.textContent = "← Lessons";
