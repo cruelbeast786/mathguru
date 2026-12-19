@@ -133,7 +133,10 @@ function showDashboard(profile) {
   <button id="menuLessonsBtn">🎬 Manage Lessons</button>
   <button id="menuQuestionsBtn">❓ Manage Questions</button>
 ` : ""}
-
+  ${profile.role === "teacher" ? `
+  <div class="menu-section-label">TEACHER TOOLS</div>
+  <button id="menuTeacherLessonsBtn">🎬 Manage Lessons</button>
+` : ""}
   ${profile.role === "student" ? `
     <button id="menuCoursesBtn">📚 Browse Courses</button>
     <button id="menuPracticeBtn">🧠 Practice Quiz</button>
@@ -225,6 +228,14 @@ document.addEventListener("click", (event) => {
     menuBtn.setAttribute("aria-expanded", "false");
   }
 });
+  // TEACHER MENU HANDLERS
+if (profile.role === "teacher") {
+
+  document.getElementById("menuTeacherLessonsBtn").onclick = () => {
+    showLessonManagement(profile);
+  };
+
+}
 // STUDENT MENU HANDLERS
 if (profile.role === "student") {
 
