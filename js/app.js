@@ -191,6 +191,13 @@ if (progressBtn) {
     showStudentProgress(profile);
   };
 }
+  const achievementsBtn = document.getElementById("achievementsBtn");
+
+if (achievementsBtn) {
+  achievementsBtn.onclick = () => {
+    showStudentAchievements(profile);
+  };
+}
 const browseBtn = document.getElementById("browseChaptersBtn");
 
 if (browseBtn) {
