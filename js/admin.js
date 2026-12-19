@@ -462,3 +462,20 @@ export async function checkPracticeAnswer(questionId, selectedOption) {
   if (error) throw error;
   return data[0];
 }
+
+export async function loadStudentProgress() {
+  const { data, error } = await supabase
+    .from("student_progress")
+    .select(`
+      chapter_id,
+      questions_attempted,
+      correct_answers,
+      total_score,
+      last_activity
+    `)
+    .order("last_activity", { ascending: false });
+
+  if (error) throw error;
+
+  return data;
+}
