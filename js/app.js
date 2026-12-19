@@ -39,6 +39,7 @@ checkPracticeAnswer,
 
 const app = document.getElementById("app");
 // MATHQUEST PREMIUM LOADER
+
 function showLoading(message = "Preparing your learning space...") {
   app.innerHTML = `
     <div class="mq-loader">
@@ -46,10 +47,16 @@ function showLoading(message = "Preparing your learning space...") {
       <div class="mq-spinner"></div>
       <h2>MathQuest</h2>
       <p>${escapeHTML(message)}</p>
+
+      <div class="mq-progress-track">
+        <div class="mq-progress-bar"></div>
+      </div>
+
+      <small class="mq-loading-label">Getting everything ready...</small>
     </div>
   `;
-  
 }
+
 
 // ==========================================
 // LOGIN
