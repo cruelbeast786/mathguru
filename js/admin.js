@@ -493,3 +493,24 @@ export async function loadStudentProgress() {
 
   return data;
 }
+export async function loadStudentAchievements() {
+  const { data: achievements, error: achievementsError } =
+    await supabase
+      .from("achievements")
+      .select("id, name, description, icon, points")
+      .order("id", { ascending: true });
+
+  if (achievementsError) throw achievementsError;
+
+  const { data: earned, error: earnedError } =
+    await supabase
+      .from("student_achievements")
+      .select("achievement_id, earned_at");
+
+  if (earnedError) throw earnedError;
+
+  return {
+    achievements,
+    earned
+  };
+}
