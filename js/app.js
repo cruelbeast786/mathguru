@@ -1403,6 +1403,100 @@ function resetNoteForm() {
   message.textContent = "";
   message.style.color = "";
 }
+  
+  cancelButton.onclick = resetNoteForm;
+
+  form.addEventListener("submit", async e => {
+    e.preventDefault();
+
+    saveButton.disabled = true;
+    saveButton.textContent = "Saving...";
+
+    const noteData = {
+      chapter_id: chapterSelect.value,
+      lesson_number: Number(lessonNumberInput.value),
+      title: titleInput.value.trim(),
+      content: contentInput.value,
+      video_url: videoUrlInput.value.trim() || null
+    };
+
+    try {
+      if (editingNoteId) {
+        await updateNote(editingNoteId, noteData);
+        message.textContent = "Lesson updated successfully!";
+      } else {
+        await createNote(noteData);
+        message.textContent = "Lesson created successfully!";
+      }
+
+      await loadPageData();
+      resetNoteForm();
+
+    } catch (error) {
+      message.textContent = error.message;
+      message.style.color = "red";
+
+    } finally {
+      saveButton.disabled = false;
+    }
+  });
+
+  notesList.addEventListener("click", async e => {
+    const button = e.target.closest("button");
+    if (!button) return;
+
+    const note = notes.find(
+      n => String(n.id) === button.dataset.id
+    );
+
+    if (!note) return;
+
+    try {
+      if (button.classList.contains("edit-note")) {
+        editingNoteId = note.id;
+
+        chapterSelect.value = String(note.chapter_id);
+        lessonNumberInput.value = note.lesson_number || "";
+        titleInput.value = note.title;
+        videoUrlInput.value = note.video_url || "";
+        contentInput.value = note.content;
+
+        updateLatexPreview();
+
+        document.getElementById("noteFormTitle").textContent =
+          "✏️ Edit Lesson";
+
+        saveButton.textContent = "Update Lesson →";
+        cancelButton.style.display = "inline-block";
+
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        return;
+      }
+
+      if (button.classList.contains("toggle-note")) {
+        await updateNoteStatus(note.id, !note.is_published);
+      }
+
+      if (button.classList.contains("delete-note")) {
+        if (!confirm(`Delete lesson "${note.title}"?`)) return;
+        await deleteNote(note.id);
+      }
+
+      await loadPageData();
+
+    } catch (error) {
+      alert("Operation failed: " + error.message);
+    }
+  });
+
+  try {
+    await loadPageData();
+  } catch (error) {
+    notesList.textContent =
+      "Could not load lessons: " + error.message;
+  }
+}
+
 // Lesson Management 
 async function showLessonManagement(profile) {
   if (!["admin", "teacher"].includes(profile.role)) {
@@ -3424,4 +3518,3 @@ async function startApp() {
 }
 
 startApp();
-}
