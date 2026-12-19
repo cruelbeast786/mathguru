@@ -2285,7 +2285,14 @@ async function showStudentAchievements(profile) {
       </div>
 
       <div id="achievementSummary"></div>
-      <div id="achievementContent">
+
+<div class="achievement-filters">
+  <button class="achievement-filter active" data-filter="all">All</button>
+  <button class="achievement-filter" data-filter="earned">Unlocked</button>
+  <button class="achievement-filter" data-filter="locked">Locked</button>
+</div>
+
+<div id="achievementContent">
         <p>Loading achievements...</p>
       </div>
     </div>
