@@ -48,9 +48,9 @@ function showLoading(message = "Preparing your learning space...") {
       <p>${escapeHTML(message)}</p>
     </div>
   `;
-  showLoading("Welcome to MathQuest...");
+  
 }
-
+showLoading("Welcome to MathQuest...");
 // ==========================================
 // LOGIN
 // ==========================================
