@@ -440,6 +440,32 @@
     background-position: -200% 0;
   }
 }
+    /* PROGRESS HEADER ACTIONS */
+
+.progress-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+#refreshProgressBtn {
+  background: linear-gradient(135deg, #8055ed, #a78bfa);
+}
+
+#refreshProgressBtn:hover {
+  background: linear-gradient(135deg, #956fff, #c4b5fd);
+}
+
+@media (max-width: 500px) {
+  .progress-header-actions {
+    gap: 6px;
+  }
+
+  .progress-header-actions button {
+    padding: 10px 12px;
+    font-size: 12px;
+  }
+}
   </style>
   <script>
   window.MathJax = {
