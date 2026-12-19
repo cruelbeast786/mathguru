@@ -159,3 +159,77 @@
     margin: 0;
   }
 }
+/* Enhanced Mobile Responsiveness */
+
+.latex-document {
+  box-sizing: border-box;
+  width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.latex-document * {
+  max-width: 100%;
+}
+
+.latex-document-content {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.latex-document-content img,
+.latex-document-content svg {
+  max-width: 100%;
+  height: auto;
+}
+
+.latex-document-content table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  white-space: normal;
+}
+
+.latex-document-content pre {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+@media (max-width: 768px) {
+  .latex-document {
+    margin: 10px auto;
+    padding: 24px 18px;
+  }
+
+  .latex-document-header h1 {
+    font-size: 25px;
+  }
+}
+
+@media (max-width: 480px) {
+  .latex-document {
+    margin: 0;
+    padding: 18px 13px;
+    border-radius: 6px;
+    font-size: 14px;
+    line-height: 1.7;
+  }
+
+  .latex-document-header h1 {
+    font-size: 21px;
+  }
+
+  .latex-document-content h2 {
+    font-size: 19px;
+  }
+
+  .latex-document-content h3 {
+    font-size: 17px;
+  }
+
+  .definition-box,
+  .example-box,
+  .latex-abstract {
+    padding: 13px;
+    margin: 16px 0;
+  }
+}
