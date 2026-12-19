@@ -1237,6 +1237,30 @@ body {
   }
 }
 
+/* MATHQUEST PAGE TRANSITIONS */
+@keyframes pageEnter {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+#app > .dashboard,
+#app > .mq-page {
+  animation: pageEnter 0.35s ease both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #app > .dashboard,
+  #app > .mq-page {
+    animation: none;
+  }
+}
+
   </style>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script>
