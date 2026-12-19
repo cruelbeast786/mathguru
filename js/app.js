@@ -217,6 +217,13 @@ document.getElementById("menuCoursesBtn").onclick = () => {
 
   showStudentGrades(profile);
 };
+  // MENU PRACTICE
+document.getElementById("menuPracticeBtn").onclick = () => {
+  menuPopup.style.display = "none";
+  menuBtn.setAttribute("aria-expanded", "false");
+
+  showPracticeGrades(profile);
+};
 // MENU DASHBOARD
 document.getElementById("menuDashboardBtn").onclick = () => {
   menuPopup.style.display = "none";
