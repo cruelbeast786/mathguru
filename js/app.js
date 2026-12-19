@@ -1855,14 +1855,23 @@ async function showStudentChapter(
         <p>Learn, explore and master mathematics.</p>
       </section>
 
-      <section class="dashboard-card">
-        <h2>📝 Study Notes</h2>
-        <div id="studentNotes">Loading notes...</div>
+           <section class="dashboard-card">
+        <h2>📚 Chapter Lessons</h2>
+        <div id="studentLessonList">
+          Loading lessons...
+        </div>
       </section>
 
-      <section class="dashboard-card">
-        <h2>🎥 Video Lessons</h2>
-        <div id="studentLessons">Loading lessons...</div>
+      <section class="dashboard-card" id="selectedLessonSection"
+        style="display:none;">
+
+        <h2 id="selectedLessonTitle"></h2>
+
+        <div id="selectedLessonVideo"></div>
+
+        <div id="selectedLessonNotes"
+          class="student-note-content"></div>
+
       </section>
     </div>
   `;
@@ -1871,56 +1880,79 @@ async function showStudentChapter(
     showStudentChapters(profile, gradeId, gradeName);
   };
 
-  const notesContainer = document.getElementById("studentNotes");
-  const lessonsContainer = document.getElementById("studentLessons");
+  const lessonListContainer =
+  document.getElementById("studentLessonList");
 
+const selectedLessonSection =
+  document.getElementById("selectedLessonSection");
+
+const selectedLessonTitle =
+  document.getElementById("selectedLessonTitle");
+
+const selectedLessonVideo =
+  document.getElementById("selectedLessonVideo");
+
+const selectedLessonNotes =
+  document.getElementById("selectedLessonNotes");     
   try {
     const notes = await loadNotes();
 
-    const chapterNotes = notes.filter(note =>
-      Number(note.chapter_id) === Number(chapterId) &&
-      note.is_published
-    );
-
-    if (!chapterNotes.length) {
-      notesContainer.textContent = "No published notes available yet.";
-    } else {
-      notesContainer.innerHTML = chapterNotes.map(note => `
-        <article class="note-card">
-          <h3>${escapeHTML(note.title)}</h3>
-          <div class="student-note-content">${escapeHTML(note.content)}</div>
-        </article>
-      `).join("");
-
-      if (window.MathJax?.typesetPromise) {
-        await window.MathJax.typesetPromise([notesContainer]);
-      }
-    }
-  } catch (error) {
-    notesContainer.textContent = "Error loading notes: " + error.message;
-  }
-
-  try {
-    const lessons = await loadLessons();
-
-    const chapterLessons = lessons.filter(lesson =>
-      Number(lesson.chapter_id) === Number(chapterId) &&
-      lesson.is_published
-    );
+    const chapterLessons = notes
+      .filter(note =>
+        Number(note.chapter_id) === Number(chapterId) &&
+        note.is_published
+      )
+      .sort((a, b) =>
+        Number(a.lesson_number || 0) -
+        Number(b.lesson_number || 0)
+      );
 
     if (!chapterLessons.length) {
-      lessonsContainer.textContent = "No published video lessons available yet.";
+      lessonListContainer.textContent =
+        "No published lessons available yet.";
     } else {
-      lessonsContainer.innerHTML = chapterLessons.map(lesson => {
-        let videoId = "";
+      lessonListContainer.innerHTML = chapterLessons.map(note => `
+        <article class="lesson-card">
+          <h3>
+            Lesson ${note.lesson_number || ""}:
+            ${escapeHTML(note.title)}
+          </h3>
 
+          <button
+            class="open-student-lesson"
+            data-id="${note.id}">
+            Open Lesson →
+          </button>
+        </article>
+      `).join("");
+    }
+
+    lessonListContainer.addEventListener("click", async e => {
+      const button = e.target.closest(".open-student-lesson");
+      if (!button) return;
+
+      const selectedNote = chapterLessons.find(
+        note => String(note.id) === button.dataset.id
+      );
+
+      if (!selectedNote) return;
+
+      selectedLessonSection.style.display = "block";
+
+      selectedLessonTitle.textContent =
+        `Lesson ${selectedNote.lesson_number || ""}: ${selectedNote.title}`;
+
+      selectedLessonNotes.innerHTML =
+        escapeHTML(selectedNote.content || "");
+
+      selectedLessonVideo.innerHTML = "";
+
+      if (selectedNote.video_url) {
         try {
-          const url = new URL(lesson.youtube_url);
+          const url = new URL(selectedNote.video_url);
+          let videoId = "";
 
-          if (
-            url.hostname === "youtu.be" ||
-            url.hostname === "www.youtu.be"
-          ) {
+          if (url.hostname === "youtu.be") {
             videoId = url.pathname.split("/")[1];
           } else if (
             ["youtube.com", "www.youtube.com", "m.youtube.com"].includes(url.hostname)
@@ -1930,37 +1962,39 @@ async function showStudentChapter(
               url.pathname.split("/").filter(Boolean)[1];
           }
 
-          if (!/^[a-zA-Z0-9_-]{11}$/.test(videoId || "")) {
-            videoId = "";
-          }
-        } catch {
-          videoId = "";
-        }
-
-        return `
-          <article class="lesson-card">
-            <h3>${escapeHTML(lesson.title)}</h3>
-            <p>${escapeHTML(lesson.description || "")}</p>
-
-            ${videoId ? `
+          if (/^[a-zA-Z0-9_-]{11}$/.test(videoId)) {
+            selectedLessonVideo.innerHTML = `
               <div class="video-container">
                 <iframe
                   src="https://www.youtube-nocookie.com/embed/${videoId}"
-                  title="${escapeHTML(lesson.title)}"
+                  title="${escapeHTML(selectedNote.title)}"
                   loading="lazy"
                   allowfullscreen>
                 </iframe>
               </div>
-            ` : `
-              <p>Invalid YouTube video URL.</p>
-            `}
-          </article>
-        `;
-      }).join("");
-    }
+            `;
+          }
+        } catch (error) {
+          console.error("Video URL error:", error);
+        }
+      }
+
+      if (window.MathJax?.typesetPromise) {
+        await window.MathJax.typesetPromise([
+          selectedLessonNotes
+        ]);
+      }
+
+      selectedLessonSection.scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+      });
+    });
+
   } catch (error) {
-    lessonsContainer.textContent = "Error loading lessons: " + error.message;
-  }
+    lessonListContainer.textContent =
+      "Error loading lessons: " + error.message;
+  }         
 }
 //Questions Management
 
