@@ -2042,6 +2042,16 @@ async function showStudentProgress(profile) {
   document.getElementById("backBtn").onclick = () => {
     showDashboard(profile);
   };
+  const refreshBtn = document.getElementById("refreshProgressBtn");
+
+if (refreshBtn) {
+  refreshBtn.onclick = async () => {
+    refreshBtn.disabled = true;
+    refreshBtn.textContent = "↻ Refreshing...";
+
+    await showStudentProgress(profile);
+  };
+}
 
   const container = document.getElementById("progressContent");
 
