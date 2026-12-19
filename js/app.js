@@ -1177,12 +1177,12 @@ async function showNotesManagement(profile) {
       </header>
 
       <section class="welcome">
-        <h1>📝 Notes Management</h1>
-        <p>Create and manage mathematics notes.</p>
+       <h1>📚 Lesson Management</h1>
+<p>Create and manage chapter-wise mathematics lessons.</p>
       </section>
 
       <section class="dashboard-card">
-        <h2 id="noteFormTitle">➕ Create New Note</h2>
+        <h2 id="noteFormTitle">➕ Create New Lesson</h2>
 
         <form id="noteForm">
           <label>Select Chapter</label>
@@ -1190,9 +1190,28 @@ async function showNotesManagement(profile) {
             <option value="">Loading chapters...</option>
           </select>
 
-          <label>Note Title</label>
-          <input id="noteTitle" required
-            placeholder="Example: Introduction to Sets">
+          <label>Lesson Number</label>
+<input
+  type="number"
+  id="noteLessonNumber"
+  min="1"
+  required
+  placeholder="Example: 1"
+>
+
+<label>Lesson Title</label>
+<input
+  id="noteTitle"
+  required
+  placeholder="Example: Introduction to Sets"
+>
+
+<label>Video Link (Optional)</label>
+<input
+  type="url"
+  id="noteVideoUrl"
+  placeholder="https://www.youtube.com/watch?v=..."
+>
 
           <label>Note Content</label>
           <div class="math-toolbar">
@@ -1218,8 +1237,8 @@ async function showNotesManagement(profile) {
             </div>
 
           <button type="submit" id="saveNoteBtn">
-            Save Note →
-          </button>
+  Save Lesson →
+</button>
 
           <button type="button" id="cancelNoteBtn"
             style="display:none;">
@@ -1245,6 +1264,8 @@ async function showNotesManagement(profile) {
   const form = document.getElementById("noteForm");
   const chapterSelect = document.getElementById("noteChapter");
   const titleInput = document.getElementById("noteTitle");
+  const lessonNumberInput = document.getElementById("noteLessonNumber");
+const videoUrlInput = document.getElementById("noteVideoUrl");
   const contentInput = document.getElementById("noteContent");
   const message = document.getElementById("noteMessage");
   const latexPreview = document.getElementById("latexPreview");
@@ -1316,41 +1337,51 @@ contentInput.addEventListener("input", () => {
   }
 
   function renderNotes() {
-    notesList.innerHTML = notes.length
-      ? notes.map(note => `
-          <div class="dashboard-card" style="margin-top:12px;">
-            <h3>${escapeHTML(note.title)}</h3>
+  notesList.innerHTML = notes.length
+    ? notes.map(note => `
+        <div class="dashboard-card" style="margin-top:12px;">
 
-            <p>
-              Grade:
-              ${escapeHTML(note.chapters?.grades?.name || "Unknown")}
-            </p>
+          <h3>
+            Lesson ${note.lesson_number || "Unnumbered"}:
+            ${escapeHTML(note.title)}
+          </h3>
 
-            <p>
-              Chapter:
-              ${escapeHTML(note.chapters?.name || "Unknown")}
-            </p>
+          <p>
+            Grade:
+            ${escapeHTML(note.chapters?.grades?.name || "Unknown")}
+          </p>
 
-            <p>
-              Status:
-              ${note.is_published ? "Published" : "Draft"}
-            </p>
+          <p>
+            Chapter:
+            ${escapeHTML(note.chapters?.name || "Unknown")}
+          </p>
 
-            <button class="edit-note" data-id="${note.id}">
-              ✏️ Edit
-            </button>
+          <p>
+            Video:
+            ${note.video_url ? "🎬 Video attached" : "No video"}
+          </p>
 
-            <button class="toggle-note" data-id="${note.id}">
-              ${note.is_published ? "Unpublish" : "Publish"}
-            </button>
+          <p>
+            Status:
+            ${note.is_published ? "Published" : "Draft"}
+          </p>
 
-            <button class="delete-note" data-id="${note.id}">
-              🗑️ Delete
-            </button>
-          </div>
-        `).join("")
-      : "<p>No notes created yet.</p>";
-  }
+          <button class="edit-note" data-id="${note.id}">
+            ✏️ Edit
+          </button>
+
+          <button class="toggle-note" data-id="${note.id}">
+            ${note.is_published ? "Unpublish" : "Publish"}
+          </button>
+
+          <button class="delete-note" data-id="${note.id}">
+            🗑️ Delete
+          </button>
+
+        </div>
+      `).join("")
+    : "<p>No lessons created yet.</p>";
+}
 
   function resetNoteForm() {
   form.reset();
@@ -1380,10 +1411,12 @@ contentInput.addEventListener("input", () => {
     saveButton.textContent = "Saving...";
 
     const noteData = {
-      chapter_id: Number(chapterSelect.value),
-      title: titleInput.value.trim(),
-      content: contentInput.value.trim()
-    };
+  chapter_id: chapterSelect.value,
+  lesson_number: Number(lessonNumberInput.value),
+  title: titleInput.value.trim(),
+  content: contentInput.value,
+  video_url: videoUrlInput.value.trim()
+};
 
     try {
       if (editingNoteId) {
@@ -1426,9 +1459,11 @@ contentInput.addEventListener("input", () => {
         editingNoteId = note.id;
 
         chapterSelect.value = String(note.chapter_id);
-        titleInput.value = note.title;
-        contentInput.value = note.content;
-        updateLatexPreview();
+lessonNumberInput.value = note.lesson_number || "";
+titleInput.value = note.title;
+videoUrlInput.value = note.video_url || "";
+contentInput.value = note.content;
+updateLatexPreview();
 
         document.getElementById("noteFormTitle").textContent =
           "✏️ Edit Note";
