@@ -2177,6 +2177,12 @@ const recentActivityCards = recentActivity.map(item => {
       ${chapterCards}
     </div>
   </div>
+  <div class="recent-activity-section">
+  <h2>🕒 Recent Practice Activity</h2>
+  <div class="recent-activity-list">
+    ${recentActivityCards || "<p>No recent activity.</p>"}
+  </div>
+</div>
 `;
 
   } catch (error) {
