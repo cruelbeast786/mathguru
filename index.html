@@ -373,53 +373,58 @@
       letter-spacing: .7px;
     }
 
-    /* STUDENT BOTTOM NAVIGATION */
-    .bottom-nav {
-      position: static;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      width: 100%;
-      z-index: 1002;
-      display: flex;
-      align-items: center;
-      justify-content: space-around;
-      width: 100%;
-      padding: 8px 5px calc(8px + env(safe-area-inset-bottom));
-      background: #fff;
-      border-top: 1px solid var(--line);
-    }
+/* STUDENT BOTTOM NAVIGATION */
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  width: 100%;
+  min-height: 65px;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-around;
+  padding: 8px 5px calc(8px + env(safe-area-inset-bottom));
+  background: #ffffff;
+  border-top: 1px solid var(--line);
+  z-index: 1002;
+  box-sizing: border-box;
+}
 
-    .bottom-nav button {
-      position: fixed;
-      display: flex;
-      flex: 1;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 3px;
-      min-width: 0;
-      min-height: 48px;
-      padding: 5px 2px;
-      color: #64748b;
-      background: transparent;
-      border-radius: 10px;
-    }
+.bottom-nav button {
+  position: static;
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-width: 0;
+  min-height: 48px;
+  padding: 5px 2px;
+  color: #64748b;
+  background: transparent;
+  border: none;
+  border-radius: 10px;
+}
 
-    .bottom-nav button span {
-      font-size: 20px;
-      line-height: 1.2;
-    }
+.bottom-nav button span {
+  display: block;
+  font-size: 20px;
+  line-height: 1.2;
+}
 
-    .bottom-nav button small {
-      font-size: 10px;
-      font-weight: 700;
-    }
+.bottom-nav button small {
+  display: block;
+  font-size: 10px;
+  font-weight: 700;
+}
 
-    .bottom-nav button.active {
-      color: var(--blue);
-      background: #eff6ff;
-    }
+.bottom-nav button.active {
+  color: var(--blue);
+  background: #eff6ff;
+}
 
     /* PROGRESS OVERVIEW */
     .progress-overview {
