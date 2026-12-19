@@ -1935,16 +1935,13 @@ const selectedLessonNotes =
       );
 
       if (!selectedNote) return;
-      alert("Lesson clicked!");
-      console.log("Lesson content:", selectedNote.content);
-console.log("Notes element:", selectedLessonNotes);
       selectedLessonSection.style.display = "block";
+      lessonListContainer.style.display = "none";
       const backButton = document.getElementById("backChaptersBtn");
       backButton.textContent = "← Lessons";
       backButton.onclick = () => {
       selectedLessonSection.style.display = "none";
       lessonListContainer.style.display = "block";
-
       backButton.textContent = "← Chapters";
 
       backButton.onclick = () => {
