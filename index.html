@@ -257,6 +257,57 @@
     font-size: 25px;
   }
 }
+    /* CHAPTER PROGRESS BARS */
+
+.chapter-progress-card {
+  padding: 22px;
+  background: linear-gradient(145deg, #171b3a, #1d2042);
+  border: 1px solid rgba(139, 92, 246, 0.22);
+  border-radius: 16px;
+  transition: transform 0.25s ease;
+}
+
+.chapter-progress-card:hover {
+  transform: translateY(-3px);
+}
+
+.chapter-progress-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.chapter-progress-header h3 {
+  color: #ffffff;
+  font-size: 17px;
+}
+
+.chapter-progress-header strong {
+  color: #b99aff;
+  font-size: 20px;
+}
+
+.progress-track {
+  height: 11px;
+  background: #303253;
+  border-radius: 20px;
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #8055ed, #c084fc);
+  border-radius: 20px;
+  transition: width 1s ease;
+}
+
+.chapter-progress-card p {
+  color: #a6a8c2;
+  font-size: 13px;
+}
   </style>
   <script>
   window.MathJax = {
