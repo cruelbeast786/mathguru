@@ -3424,3 +3424,4 @@ async function startApp() {
 }
 
 startApp();
+}
