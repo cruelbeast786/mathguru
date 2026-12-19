@@ -205,6 +205,13 @@ if (author) document.author = author[1];
 if (date) document.date = date[1];
 
 document.content = preparedSource;
+  // Convert supported LaTeX elements
+document.content = convertLatexAbstract(document.content);
+document.content = convertLatexBoxes(document.content);
+document.content = convertLatexLists(document.content);
+document.content = convertLatexSections(document.content);
+document.content = convertLatexFormatting(document.content);
+document.content = convertLatexPageBreaks(document.content);
 
   return `
     <article class="latex-document">
