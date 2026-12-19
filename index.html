@@ -744,6 +744,55 @@
     width: min(230px, calc(100vw - 30px));
   }
 }
+    /* STUDENT BOTTOM NAVIGATION */
+.bottom-nav {
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  padding: 10px 5px;
+  background: rgba(255, 255, 255, 0.96);
+  border-top: 1px solid #e2e8f0;
+  box-shadow: 0 -5px 20px rgba(15, 23, 42, 0.08);
+  z-index: 999;
+  backdrop-filter: blur(15px);
+}
+
+.bottom-nav button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  flex: 1;
+  border: none;
+  background: transparent;
+  color: #64748b;
+  cursor: pointer;
+  padding: 6px 2px;
+  transition: 0.2s ease;
+}
+
+.bottom-nav button span {
+  font-size: 21px;
+}
+
+.bottom-nav button small {
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.bottom-nav button:active {
+  transform: scale(0.88);
+  color: #2563eb;
+}
+
+/* Prevent content from hiding behind navigation */
+.dashboard {
+  padding-bottom: 85px;
+}
   </style>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script>
