@@ -140,13 +140,23 @@ function removeLatexPreamble(text) {
   return text;
 }
 function convertLatexParagraphs(text) {
-  // Convert LaTeX paragraph breaks into HTML paragraphs
-  text = text.replace(/\n\s*\n/g, "</p><p>");
+  // Normalize line endings
+  text = text.replace(/\r\n/g, "\n");
 
-  // Remove unnecessary whitespace
-  text = text.trim();
+  // Split content into blocks using blank lines
+  const blocks = text
+    .split(/\n\s*\n/)
+    .map(block => block.trim())
+    .filter(Boolean);
 
-  return `<p>${text}</p>`;
+  return blocks.map(block => {
+    // Keep existing HTML block elements outside paragraphs
+    if (/^<(h[1-6]|ul|ol|div|table|hr|section|article)\b/i.test(block)) {
+      return block;
+    }
+
+    return `<p>${block.replace(/\n/g, " ")}</p>`;
+  }).join("\n");
 }
 function convertLatexPageBreaks(text) {
   // Convert page break commands
