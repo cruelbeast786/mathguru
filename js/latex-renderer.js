@@ -194,13 +194,17 @@ export function renderLatexDocument(source) {
   };
 
   // Extract document metadata
-  const title = document.content.match(/\\title\{([\s\S]*?)\}/);
-  const author = document.content.match(/\\author\{([\s\S]*?)\}/);
-  const date = document.content.match(/\\date\{([\s\S]*?)\}/);
+  const preparedSource = prepareLatexSource(source);
 
-  if (title) document.title = title[1];
-  if (author) document.author = author[1];
-  if (date) document.date = date[1];
+const title = preparedSource.match(/\\title\{([\s\S]*?)\}/);
+const author = preparedSource.match(/\\author\{([\s\S]*?)\}/);
+const date = preparedSource.match(/\\date\{([\s\S]*?)\}/);
+
+if (title) document.title = title[1];
+if (author) document.author = author[1];
+if (date) document.date = date[1];
+
+document.content = preparedSource;
 
   return `
     <article class="latex-document">
