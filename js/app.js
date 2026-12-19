@@ -2318,6 +2318,14 @@ async function showStudentAchievements(profile) {
       <div class="dashboard-card">
         <h3>🏅 Achievement Summary</h3>
         <h2>${earnedCount} / ${totalCount}</h2>
+
+<div class="achievement-progress-track">
+  <div class="achievement-progress-fill"
+       style="width: ${totalCount ? (earnedCount / totalCount) * 100 : 0}%">
+  </div>
+</div>
+
+<p>${totalCount ? Math.round((earnedCount / totalCount) * 100) : 0}% completed</p>
         <p>Achievements unlocked</p>
         <h3>⭐ ${totalPoints} Points</h3>
       </div>
