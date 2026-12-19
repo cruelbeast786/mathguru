@@ -107,7 +107,17 @@ function convertLatexBoxes(text) {
 
   return text;
 }
-
+function convertLatexAbstract(text) {
+  return text.replace(
+    /\\begin\{abstract\}([\s\S]*?)\\end\{abstract\}/g,
+    (_, content) => `
+      <div class="latex-abstract">
+        <h3>Abstract</h3>
+        <p>${content.trim()}</p>
+      </div>
+    `
+  );
+}
 // Convert a complete LaTeX lesson into MathQuest HTML
 export function renderLatexDocument(source) {
   if (!source || typeof source !== "string") {
