@@ -159,6 +159,13 @@ function showDashboard(profile) {
   <p>Track your practice performance, accuracy and chapter-wise achievements.</p>
   <button id="progressBtn">View My Progress →</button>
 </section>
+<section class="dashboard-card">
+  <h3>🏆 Achievements</h3>
+  <p>Explore your milestones and unlock rewards through mathematics practice.</p>
+  <button id="achievementsBtn">
+    View Achievements →
+  </button>
+</section>
     </div>
   `;
 
