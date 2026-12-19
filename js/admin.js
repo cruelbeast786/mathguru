@@ -226,6 +226,7 @@ export async function loadNotes() {
   return data;
 }
 
+// CREATE LESSON
 export async function createNote(noteData) {
   const { data: userData, error: userError } =
     await supabase.auth.getUser();
@@ -237,8 +238,10 @@ export async function createNote(noteData) {
     .from("notes")
     .insert({
       chapter_id: noteData.chapter_id,
+      lesson_number: noteData.lesson_number,
       title: noteData.title,
       content: noteData.content,
+      video_url: noteData.video_url || null,
       created_by: userData.user.id,
       is_published: false
     })
@@ -249,13 +252,16 @@ export async function createNote(noteData) {
   return data;
 }
 
+// UPDATE LESSON
 export async function updateNote(noteId, noteData) {
   const { data, error } = await supabase
     .from("notes")
     .update({
       chapter_id: noteData.chapter_id,
+      lesson_number: noteData.lesson_number,
       title: noteData.title,
-      content: noteData.content
+      content: noteData.content,
+      video_url: noteData.video_url || null
     })
     .eq("id", noteId)
     .select()
