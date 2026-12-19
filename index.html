@@ -956,6 +956,48 @@ body {
   padding: 11px 15px;
   font-weight: 700;
 }
+    /* PREMIUM BOTTOM NAVIGATION */
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px 8px calc(12px + env(safe-area-inset-bottom));
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(20px);
+  border-top: 1px solid #e2e8f0;
+  box-shadow: 0 -8px 25px rgba(15, 23, 42, 0.08);
+  z-index: 1002;
+}
+
+.bottom-nav button {
+  border: none;
+  background: transparent;
+  color: #94a3b8;
+  border-radius: 14px;
+  padding: 8px 5px;
+  transition: all 0.25s ease;
+}
+
+.bottom-nav button.active {
+  color: #4f46e5;
+  background: #eef2ff;
+}
+
+.bottom-nav button.active span {
+  transform: translateY(-2px) scale(1.12);
+}
+
+.bottom-nav button span {
+  font-size: 22px;
+  transition: transform 0.25s ease;
+}
+
+.bottom-nav button small {
+  font-size: 11px;
+  font-weight: 700;
+}
   </style>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script>
