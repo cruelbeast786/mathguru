@@ -263,6 +263,34 @@ document.getElementById("menuDashboardBtn").onclick = () => {
     behavior: "smooth"
   });
 };
+  // ADMIN MENU HANDLERS
+if (profile.role === "admin") {
+
+  document.getElementById("menuUsersBtn").onclick = () => {
+    showUserManagement(profile);
+  };
+
+  document.getElementById("menuGradesBtn").onclick = () => {
+    showGradeManagement(profile);
+  };
+
+  document.getElementById("menuChaptersBtn").onclick = () => {
+    showChapterManagement(profile);
+  };
+
+  document.getElementById("menuNotesBtn").onclick = () => {
+    showNotesManagement(profile);
+  };
+
+  document.getElementById("menuLessonsBtn").onclick = () => {
+    showLessonManagement(profile);
+  };
+
+  document.getElementById("menuQuestionsBtn").onclick = () => {
+    showQuestionManagement(profile);
+  };
+
+}
 // MENU LOGOUT
 document.getElementById("menuLogoutBtn").onclick = () => {
   document.getElementById("logoutBtn").click();
