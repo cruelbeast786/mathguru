@@ -1039,6 +1039,38 @@ body {
     font-size: 10px;
   }
 }
+    /* PREMIUM AMBIENT BACKGROUND */
+.dashboard {
+  background:
+    radial-gradient(
+      ellipse at 0% 0%,
+      rgba(99, 102, 241, 0.14),
+      transparent 40%
+    ),
+    radial-gradient(
+      ellipse at 100% 30%,
+      rgba(59, 130, 246, 0.12),
+      transparent 40%
+    ),
+    linear-gradient(180deg, #f8faff, #eef2ff);
+  background-attachment: fixed;
+}
+
+/* Smooth card appearance */
+.dashboard-card {
+  animation: cardEnter 0.45s ease both;
+}
+
+@keyframes cardEnter {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
   </style>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script>
