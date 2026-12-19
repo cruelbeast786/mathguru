@@ -139,6 +139,15 @@ function removeLatexPreamble(text) {
 
   return text;
 }
+function convertLatexParagraphs(text) {
+  // Convert LaTeX paragraph breaks into HTML paragraphs
+  text = text.replace(/\n\s*\n/g, "</p><p>");
+
+  // Remove unnecessary whitespace
+  text = text.trim();
+
+  return `<p>${text}</p>`;
+}
 // Convert a complete LaTeX lesson into MathQuest HTML
 export function renderLatexDocument(source) {
   if (!source || typeof source !== "string") {
