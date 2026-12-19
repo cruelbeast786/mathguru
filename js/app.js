@@ -209,6 +209,13 @@ document.addEventListener("click", (event) => {
     menuBtn.setAttribute("aria-expanded", "false");
   }
 });
+  // MENU COURSES
+document.getElementById("menuCoursesBtn").onclick = () => {
+  menuPopup.style.display = "none";
+  menuBtn.setAttribute("aria-expanded", "false");
+
+  showStudentGrades(profile);
+};
 // MENU DASHBOARD
 document.getElementById("menuDashboardBtn").onclick = () => {
   menuPopup.style.display = "none";
