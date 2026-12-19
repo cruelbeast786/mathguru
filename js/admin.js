@@ -199,7 +199,7 @@ export async function deleteChapter(chapterId) {
   if (error) throw error;
   return true;
 }
-//ADD NOTES
+// LOAD LESSONS
 export async function loadNotes() {
   const { data, error } = await supabase
     .from("notes")
@@ -208,6 +208,8 @@ export async function loadNotes() {
       title,
       content,
       chapter_id,
+      lesson_number,
+      video_url,
       is_published,
       created_at,
       chapters (
@@ -217,7 +219,8 @@ export async function loadNotes() {
         )
       )
     `)
-    .order("created_at", { ascending: false });
+    .order("chapter_id", { ascending: true })
+    .order("lesson_number", { ascending: true });
 
   if (error) throw error;
   return data;
