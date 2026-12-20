@@ -622,10 +622,11 @@ const expressions = [];
         };
 
         const graphCurve = board.create("functiongraph", [curve], {
-          strokeColor: color,
-          strokeWidth: 2,
-          highlight: false
-        });
+  strokeColor: color,
+  strokeWidth: 2,
+  dash: (operator === "<" || operator === ">") ? 2 : 0,
+  highlight: false
+});
 
         if (operator !== "=") {
 
