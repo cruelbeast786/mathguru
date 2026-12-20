@@ -359,3 +359,10 @@
   min-width: 60%;
   max-width: 100%;
 }
+/* MathQuest Graph */
+.mathquest-graph {
+  width: 100%;
+  max-width: 560px;
+  aspect-ratio: 1 / 1;
+  margin: 24px auto;
+}
