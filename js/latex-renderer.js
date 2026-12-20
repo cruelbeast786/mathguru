@@ -528,25 +528,57 @@ export async function renderMathQuestGraphs(container) {
 
     });
 
-    await Plotly.newPlot(graph, traces, {
-      title: "Function Graph",
-      xaxis: {
-        title: "x",
-        zeroline: true,
-        gridcolor: "#e2e8f0"
-      },
-      yaxis: {
-        title: "y",
-        zeroline: true,
-        gridcolor: "#e2e8f0"
-      },
-      autosize: true,
-      margin: { t: 50, r: 25, b: 50, l: 50 }
-    }, {
-      responsive: true,
-      displaylogo: false
-    });
+   
+await Plotly.newPlot(graph, traces, {
 
+  autosize: true,
+
+  showlegend: expressions.length > 1,
+
+  xaxis: {
+    title: "x",
+    range: [-10, 10],
+    dtick: 1,
+    showgrid: true,
+    gridcolor: "#dce3eb",
+    zeroline: true,
+    zerolinecolor: "#222222",
+    zerolinewidth: 2,
+    scaleanchor: "y",
+    scaleratio: 1,
+    fixedrange: true
+  },
+
+  yaxis: {
+    title: "y",
+    range: [-10, 10],
+    dtick: 1,
+    showgrid: true,
+    gridcolor: "#dce3eb",
+    zeroline: true,
+    zerolinecolor: "#222222",
+    zerolinewidth: 2,
+    fixedrange: true
+  },
+
+  plot_bgcolor: "#ffffff",
+  paper_bgcolor: "#ffffff",
+
+  margin: {
+    t: 20,
+    r: 20,
+    b: 45,
+    l: 45
   }
+
+}, {
+
+  responsive: true,
+  displayModeBar: false,
+  displaylogo: false,
+  scrollZoom: false,
+  staticPlot: true
+
+});
 
 }
