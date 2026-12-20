@@ -67,13 +67,13 @@ function convertLatexCenter(text) {
 }
 
 
+
 function convertLatexTables(text) {
 
   return text.replace(
     /\\begin\{tabular\}\{([^}]*)\}([\s\S]*?)\\end\{tabular\}/g,
     (_, columnFormat, content) => {
 
-      // Column alignment
       const alignments = [...columnFormat.matchAll(/[lcr]/g)]
         .map(match => {
           if (match[0] === "l") return "left";
@@ -81,7 +81,6 @@ function convertLatexTables(text) {
           return "center";
         });
 
-      // Vertical borders
       const verticalBorders = [];
       let columnCount = 0;
 
@@ -93,42 +92,66 @@ function convertLatexTables(text) {
         }
       }
 
-      const normalizedContent = content.replace(/\r\n/g, "\n");
+      // Normalize line breaks
+      let source = content.replace(/\r\n/g, "\n").trim();
 
-// Detect a final horizontal border
-const hasFinalBorder = /\\hline\s*$/.test(normalizedContent);
+      // Convert LaTeX row separators into a consistent marker
+      source = source.replace(/\\\\(?:\s*\[[^\]]*\])?/g, "\nROW\n");
 
-// Remove the final border before processing rows
-const cleanContent = normalizedContent.replace(/\\hline\s*$/, "");
+      // Keep horizontal borders as separate markers
+      source = source.replace(/\\hline/g, "\nBORDER\n");
 
-const parts = cleanContent.split(
-  /\\\\(?:\s*\[[^\]]*\])?/
-);
+      const tokens = source.split(/\n/);
 
       const rows = [];
+      let currentRow = [];
+      let borderPending = false;
 
-      parts.forEach(part => {
-        let remaining = part.trim();
-        let borderBefore = false;
+      tokens.forEach(token => {
+        const part = token.trim();
 
-        if (!remaining) return;
+        if (!part) return;
 
-        while (/^\\hline\b/.test(remaining)) {
-          borderBefore = true;
-          remaining = remaining.replace(/^\\hline\b\s*/, "");
+        if (part === "BORDER") {
+          if (currentRow.length) {
+            rows.push({
+              content: currentRow.join(" "),
+              borderBefore: borderPending,
+              borderAfter: true
+            });
+            currentRow = [];
+            borderPending = false;
+          } else {
+            borderPending = true;
+          }
+          return;
         }
 
-        remaining = remaining.trim();
+        if (part === "ROW") {
+          if (currentRow.length) {
+            rows.push({
+              content: currentRow.join(" "),
+              borderBefore: borderPending,
+              borderAfter: false
+            });
+            currentRow = [];
+            borderPending = false;
+          }
+          return;
+        }
 
-        if (!remaining) return;
-
-        rows.push({
-          content: remaining,
-          borderBefore
-        });
+        currentRow.push(part);
       });
 
-      const tableRows = rows.map((row, rowIndex) => {
+      if (currentRow.length) {
+        rows.push({
+          content: currentRow.join(" "),
+          borderBefore: borderPending,
+          borderAfter: false
+        });
+      }
+
+      const tableRows = rows.map((row) => {
 
         const cells = row.content
           .split(/\s*&(?:amp;)?\s*/)
@@ -152,22 +175,16 @@ const parts = cleanContent.split(
               border-left: ${leftBorder};
               border-right: ${rightBorder};
               border-top: ${row.borderBefore
-  ? "1px solid #9ca3af"
-  : "none"};
-border-bottom: ${rowIndex === rows.length - 1 && hasFinalBorder
-  ? "1px solid #9ca3af"
-  : "none"};
+                ? "1px solid #9ca3af"
+                : "none"};
+              border-bottom: ${row.borderAfter
+                ? "1px solid #9ca3af"
+                : "none"};
             ">${cell}</td>
           `;
         }).join("");
 
-        
-
-return `
-  <tr>
-    ${tableCells}
-  </tr>
-`;
+        return `<tr>${tableCells}</tr>`;
 
       }).join("");
 
@@ -181,6 +198,7 @@ return `
     }
   );
 }
+
 
 
 
