@@ -477,41 +477,50 @@ export function renderLatexDocument(source) {
 }
 
 
+
 export async function renderMathQuestGraphs(container) {
 
   const graphs = container.querySelectorAll(".mathquest-graph");
 
   const graphColors = [
-    "#7C3AED", // Purple
-    "#0D9488", // Teal
-    "#E59B25", // Orange
-    "#2563EB", // Blue
-    "#DB2777"  // Pink
+    "#7C3AED",
+    "#0D9488",
+    "#E59B25",
+    "#2563EB",
+    "#DB2777"
   ];
 
   for (const graph of graphs) {
 
-    if (!window.JXG) {
-      graph.textContent = "JSXGraph library is not loaded.";
+    if (!window.JXG || !window.math) {
+      graph.textContent = "Graph libraries are not loaded.";
       continue;
     }
 
+    // Destroy an existing board before rendering again
+    if (graph.dataset.boardId) {
+      JXG.JSXGraph.freeBoard(graph.dataset.boardId);
+    }
+
     const source = graph.dataset.graph || "";
-const circleExpressions = source
-  .split("\n")
-  .map(line => line.trim())
-  .filter(line => /^[xX]\s*\^?2\s*\+\s*[yY]\s*\^?2\s*=/.test(line));
-    const expressions = source
-  .split("\n")
-  .map(line => line.trim())
-  .filter(line => line.startsWith("y ="))
-  .filter(line => !circleExpressions.includes(line))
-  .map(line => line.replace(/^y\s*=/, "").trim());
+
+    const lines = source
+      .split("\n")
+      .map(line => line.trim())
+      .filter(Boolean);
+
+    const circleExpressions = lines.filter(line =>
+      /^\(?\s*x\s*([+-]\s*\d+)?\s*\)?\s*\^?\s*2\s*\+\s*\(?\s*y\s*([+-]\s*\d+)?\s*\)?\s*\^?\s*2\s*=\s*.+$/i.test(line)
+    );
+
+    const expressions = lines
+      .filter(line => /^y\s*=/.test(line))
+      .map(line => line.replace(/^y\s*=/, "").trim());
 
     if (!expressions.length && !circleExpressions.length) {
-  graph.textContent = "No graph expressions found.";
-  continue;
-}
+      graph.textContent = "No supported graph expressions found.";
+      continue;
+    }
 
     // Initialize coordinate board
     const board = JXG.JSXGraph.initBoard(graph.id, {
@@ -524,55 +533,62 @@ const circleExpressions = source
       pan: { enabled: false },
       zoom: { enabled: false }
     });
-// Draw standard and shifted circles
-circleExpressions.forEach((equation, index) => {
 
-  try {
+    graph.dataset.boardId = graph.id;
 
-    const match = equation.match(
-      /^\s*\(?\s*x\s*([+-]\s*\d+)?\s*\)?\s*\^?\s*2\s*\+\s*\(?\s*y\s*([+-]\s*\d+)?\s*\)?\s*\^?\s*2\s*=\s*(.+)$/i
-    );
+    // Draw circles
+    circleExpressions.forEach((equation, index) => {
 
-    if (!match) {
-      console.warn("Unsupported circle equation:", equation);
-      return;
-    }
+      try {
 
-    const h = -(match[1] ? Number(match[1].replace(/\s/g, "")) : 0);
-    const k = -(match[2] ? Number(match[2].replace(/\s/g, "")) : 0);
+        const match = equation.match(
+          /^\s*\(?\s*x\s*([+-]\s*\d+)?\s*\)?\s*\^?\s*2\s*\+\s*\(?\s*y\s*([+-]\s*\d+)?\s*\)?\s*\^?\s*2\s*=\s*(.+)$/i
+        );
 
-    const radiusSquared = window.math.evaluate(match[3]);
+        if (!match) return;
 
-    if (!Number.isFinite(radiusSquared) || radiusSquared <= 0) {
-      return;
-    }
+        const h = -(match[1]
+          ? Number(match[1].replace(/\s/g, ""))
+          : 0);
 
-    const radius = Math.sqrt(radiusSquared);
+        const k = -(match[2]
+          ? Number(match[2].replace(/\s/g, ""))
+          : 0);
 
-    board.create("circle", [
-      [h, k],
-      radius
-    ], {
-      strokeColor: graphColors[index % graphColors.length],
-      strokeWidth: 2,
-      fillOpacity: 0,
-      highlight: false
+        const radiusSquared = window.math.evaluate(match[3]);
+
+        if (!Number.isFinite(radiusSquared) || radiusSquared <= 0) {
+          return;
+        }
+
+        const radius = Math.sqrt(radiusSquared);
+        const color = graphColors[index % graphColors.length];
+
+        board.create("circle", [
+          [h, k],
+          radius
+        ], {
+          strokeColor: color,
+          strokeWidth: 2,
+          fillOpacity: 0,
+          highlight: false
+        });
+
+        board.create("point", [h, k], {
+          name: `(${h}, ${k})`,
+          size: 3,
+          fixed: true,
+          strokeColor: color,
+          fillColor: color
+        });
+
+      } catch (error) {
+        console.error("Circle error:", error);
+      }
+
     });
 
-    board.create("point", [h, k], {
-      name: `(${h}, ${k})`,
-      size: 3,
-      fixed: true,
-      strokeColor: graphColors[index % graphColors.length],
-      fillColor: graphColors[index % graphColors.length]
-    });
-
-  } catch (error) {
-    console.error("Circle error:", error);
-  }
-
-});
-    // Draw each function with a different colour
+    // Draw functions
     expressions.forEach((expression, index) => {
 
       try {
@@ -582,7 +598,9 @@ circleExpressions.forEach((equation, index) => {
             return window.math.evaluate(expression, { x });
           }
         ], {
-          strokeColor: graphColors[index % graphColors.length],
+          strokeColor: graphColors[
+            (circleExpressions.length + index) % graphColors.length
+          ],
           strokeWidth: 2,
           highlight: false
         });
@@ -592,6 +610,11 @@ circleExpressions.forEach((equation, index) => {
       }
 
     });
+
+  }
+
+}
+
 
   }
 }
