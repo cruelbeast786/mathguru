@@ -368,16 +368,17 @@ function removeLatexPreamble(text) {
 
 function convertLatexParagraphs(text) {
   // Protect display mathematics
-  const mathBlocks = [];
+  // Protect all mathematical expressions
+const mathBlocks = [];
 
-  text = text.replace(
-    /\$\$[\s\S]*?\$\$|\\\[[\s\S]*?\\\]/g,
-    match => {
-      const index = mathBlocks.length;
-      mathBlocks.push(match);
-      return `MATHBLOCK${index}END`;
-    }
-  );
+text = text.replace(
+  /\$\$[\s\S]*?\$\$|\\\[[\s\S]*?\\\]|\$[^$\n]+\$|\\\([\s\S]*?\\\)/g,
+  match => {
+    const index = mathBlocks.length;
+    mathBlocks.push(match);
+    return `MATHBLOCK${index}END`;
+  }
+);
 
   // Normalize line endings
   text = text.replace(/\r\n/g, "\n");
