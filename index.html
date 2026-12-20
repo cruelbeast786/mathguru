@@ -1022,12 +1022,19 @@
         fontCache: 'global'
       },
       options: {
-          enableMenu: false,
-        skipHtmlTags: [
-          'script', 'noscript', 'style',
-          'textarea', 'pre', 'code'
-        ]
-      }
+  enableMenu: false,
+  menuOptions: {
+    settings: {
+      enrich: false,
+      assistiveMml: false,
+      inTabOrder: false
+    }
+  },
+  skipHtmlTags: [
+    'script', 'noscript', 'style',
+    'textarea', 'pre', 'code'
+  ]
+}
     };
   </script>
   <script defer src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-svg.js"></script>
