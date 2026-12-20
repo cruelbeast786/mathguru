@@ -239,7 +239,7 @@ function convertLatexGraphs(text) {
         Math.random().toString(36).slice(2, 11);
 
       return `
-        <div class="mathquest-graph"
+        <div class="mathquest-graph jxgbox"
              id="${graphId}"
              data-graph="${escapeHTML(content.trim())}">
         </div>
@@ -476,18 +476,30 @@ export function renderLatexDocument(source) {
   `;
 }
 
+
 export async function renderMathQuestGraphs(container) {
 
   const graphs = container.querySelectorAll(".mathquest-graph");
 
   for (const graph of graphs) {
 
-    if (!window.Plotly || !window.math) {
-      graph.textContent = "Graph libraries are not loaded.";
+    if (!window.JXG) {
+      graph.textContent = "JSXGraph library is not loaded.";
       continue;
     }
 
     const source = graph.dataset.graph || "";
+
+    const board = JXG.JSXGraph.initBoard(graph.id, {
+      boundingbox: [-10, 10, 10, -10],
+      axis: true,
+      grid: true,
+      showCopyright: false,
+      showNavigation: false,
+      keepAspectRatio: true,
+      pan: { enabled: false },
+      zoom: { enabled: false }
+    });
 
     const expressions = source
       .split("\n")
@@ -495,97 +507,25 @@ export async function renderMathQuestGraphs(container) {
       .filter(line => line.startsWith("y ="))
       .map(line => line.replace(/^y\s*=/, "").trim());
 
-    if (!expressions.length) {
-      graph.textContent = "No graph expressions found.";
-      continue;
-    }
+    expressions.forEach(expression => {
 
-    const xValues = [];
-    for (let x = -10; x <= 10; x += 0.1) {
-      xValues.push(x);
-    }
+      try {
+        board.create("functiongraph", [
+          function(x) {
+            return math.evaluate(expression, { x });
+          }
+        ], {
+          strokeColor: "#6d28d9",
+          strokeWidth: 2
+        });
 
-    const traces = expressions.map(expression => {
-
-      const compiled = math.compile(expression);
-
-      const yValues = xValues.map(x => {
-        try {
-          const value = compiled.evaluate({ x });
-          return Number.isFinite(value) ? value : null;
-        } catch {
-          return null;
-        }
-      });
-
-      return {
-        x: xValues,
-        y: yValues,
-        type: "scatter",
-        mode: "lines",
-        name: "y = " + expression
-      };
+      } catch (error) {
+        console.error("Graph error:", error);
+      }
 
     });
 
-   
-await Plotly.newPlot(graph, traces, {
-
-  autosize: true,
-width: graph.clientWidth,
-height: graph.clientWidth,
-
-  showlegend: expressions.length > 1,
-
- xaxis: {
-  title: "x",
-  range: [-10, 10],
-  dtick: 1,
-  tickangle: 0,
-  tickfont: {
-    size: 12,
-    color: "#222222"
-  },
-  showgrid: true,
-  gridcolor: "#dce3eb",
-  zeroline: true,
-  zerolinecolor: "#222222",
-  zerolinewidth: 2,
-  scaleanchor: "y",
-  scaleratio: 1,
-  fixedrange: true
-},
-
-  yaxis: {
-    title: "y",
-    range: [-10, 10],
-    dtick: 2,
-    showgrid: true,
-    gridcolor: "#dce3eb",
-    zeroline: true,
-    zerolinecolor: "#222222",
-    zerolinewidth: 2,
-    fixedrange: true
-  },
-
-  plot_bgcolor: "#ffffff",
-  paper_bgcolor: "#ffffff",
-
-  margin: {
-    t: 20,
-    r: 20,
-    b: 45,
-    l: 45
   }
 
-}, {
-
-  responsive: true,
-  displayModeBar: false,
-  displaylogo: false,
-  scrollZoom: false,
-  staticPlot: true
-
-});
-  }
 }
+
