@@ -1275,22 +1275,42 @@ const videoUrlInput = document.getElementById("noteVideoUrl");
   const latexPreview = document.getElementById("latexPreview");
  
 let previewTimer;
+
 async function updateLatexPreview() {
-  latexPreview.textContent =
-    contentInput.value || "Your equations will appear here.";
+  const content = contentInput.value.trim();
 
   if (window.MathJax?.typesetClear) {
     window.MathJax.typesetClear([latexPreview]);
   }
 
-  if (window.MathJax?.typesetPromise) {
-    try {
-      await window.MathJax.typesetPromise([latexPreview]);
-    } catch (error) {
-      console.error("MathJax error:", error);
+  if (!content) {
+    latexPreview.innerHTML =
+      "Your equations will appear here.";
+    return;
+  }
+
+  try {
+    // Render the complete LaTeX document
+    latexPreview.innerHTML =
+      renderLatexDocument(content);
+
+    // Render mathematical graphs
+    await renderMathQuestGraphs(latexPreview);
+
+    // Render mathematical expressions
+    if (window.MathJax?.typesetPromise) {
+      await window.MathJax.typesetPromise([
+        latexPreview
+      ]);
     }
+
+  } catch (error) {
+    console.error("LaTeX preview error:", error);
+    latexPreview.textContent =
+      "Preview error: " + error.message;
   }
 }
+
 
 contentInput.addEventListener("input", () => {
   clearTimeout(previewTimer);
