@@ -481,6 +481,14 @@ export async function renderMathQuestGraphs(container) {
 
   const graphs = container.querySelectorAll(".mathquest-graph");
 
+  const graphColors = [
+    "#7C3AED", // Purple
+    "#0D9488", // Teal
+    "#E59B25", // Orange
+    "#2563EB", // Blue
+    "#DB2777"  // Pink
+  ];
+
   for (const graph of graphs) {
 
     if (!window.JXG) {
@@ -490,6 +498,18 @@ export async function renderMathQuestGraphs(container) {
 
     const source = graph.dataset.graph || "";
 
+    const expressions = source
+      .split("\n")
+      .map(line => line.trim())
+      .filter(line => line.startsWith("y ="))
+      .map(line => line.replace(/^y\s*=/, "").trim());
+
+    if (!expressions.length) {
+      graph.textContent = "No graph expressions found.";
+      continue;
+    }
+
+    // Initialize coordinate board
     const board = JXG.JSXGraph.initBoard(graph.id, {
       boundingbox: [-10, 10, 10, -10],
       axis: true,
@@ -501,22 +521,19 @@ export async function renderMathQuestGraphs(container) {
       zoom: { enabled: false }
     });
 
-    const expressions = source
-      .split("\n")
-      .map(line => line.trim())
-      .filter(line => line.startsWith("y ="))
-      .map(line => line.replace(/^y\s*=/, "").trim());
-
-    expressions.forEach(expression => {
+    // Draw each function with a different colour
+    expressions.forEach((expression, index) => {
 
       try {
+
         board.create("functiongraph", [
           function(x) {
-            return math.evaluate(expression, { x });
+            return window.math.evaluate(expression, { x });
           }
         ], {
-          strokeColor: "#6d28d9",
-          strokeWidth: 2
+          strokeColor: graphColors[index % graphColors.length],
+          strokeWidth: 2,
+          highlight: false
         });
 
       } catch (error) {
@@ -524,6 +541,11 @@ export async function renderMathQuestGraphs(container) {
       }
 
     });
+
+  }
+
+}
+
 
   }
 
