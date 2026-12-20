@@ -93,10 +93,17 @@ function convertLatexTables(text) {
         }
       }
 
-      // Detect horizontal borders before and after each row
-      const parts = content
-        .replace(/\r\n/g, "\n")
-        .split(/\\\\(?:\s*\[[^\]]*\])?/);
+      const normalizedContent = content.replace(/\r\n/g, "\n");
+
+// Detect a final horizontal border
+const hasFinalBorder = /\\hline\s*$/.test(normalizedContent);
+
+// Remove the final border before processing rows
+const cleanContent = normalizedContent.replace(/\\hline\s*$/, "");
+
+const parts = cleanContent.split(
+  /\\\\(?:\s*\[[^\]]*\])?/
+);
 
       const rows = [];
 
@@ -151,7 +158,16 @@ function convertLatexTables(text) {
           `;
         }).join("");
 
-        return `<tr>${tableCells}</tr>`;
+        const finalBorderStyle =
+  rowIndex === rows.length - 1 && hasFinalBorder
+    ? "border-bottom: 1px solid #9ca3af;"
+    : "";
+
+return `
+  <tr style="${finalBorderStyle}">
+    ${tableCells}
+  </tr>
+`;
 
       }).join("");
 
