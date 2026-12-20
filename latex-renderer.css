@@ -343,3 +343,19 @@
     padding: 8px 10px;
   }
 }
+
+/* Center LaTeX tables */
+.latex-center {
+  text-align: center;
+}
+
+.latex-center .latex-table-wrapper {
+  display: flex;
+  justify-content: center;
+}
+
+.latex-center .latex-table {
+  width: auto;
+  min-width: 60%;
+  max-width: 100%;
+}
