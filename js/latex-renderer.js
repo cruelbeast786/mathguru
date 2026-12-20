@@ -79,7 +79,17 @@ function convertLatexTables(text) {
     if (match[0] === "r") return "right";
     return "center";
   });
-      const verticalBorders = columnFormat.split("");
+      const verticalBorders = [];
+
+let columnCount = 0;
+
+for (const char of columnFormat) {
+  if (char === "|") {
+    verticalBorders[columnCount] = true;
+  } else if (/[lcr]/.test(char)) {
+    columnCount++;
+  }
+}
       const rows = content
         .split(/\\\\(?:\s*\[[^\]]*\])?/)
         .map(row => row.replace(/\\hline/g, "").trim())
@@ -96,12 +106,12 @@ return `<tr>${cells.map((cell, index) => {
   const alignment = alignments[index] || "left";
 
   const leftBorder =
-    verticalBorders[index] === "|"
+    verticalBorders[index]
       ? "1px solid #9ca3af"
       : "none";
 
   const rightBorder =
-    verticalBorders[index + 1] === "|"
+    verticalBorders[index + 1]
       ? "1px solid #9ca3af"
       : "none";
 
