@@ -68,12 +68,14 @@ function convertLatexCenter(text) {
 
 
 
+
 function convertLatexTables(text) {
 
   return text.replace(
     /\\begin\{tabular\}\{([^}]*)\}([\s\S]*?)\\end\{tabular\}/g,
     (_, columnFormat, content) => {
 
+      // 1. Column alignment
       const alignments = [...columnFormat.matchAll(/[lcr]/g)]
         .map(match => {
           if (match[0] === "l") return "left";
@@ -81,6 +83,7 @@ function convertLatexTables(text) {
           return "center";
         });
 
+      // 2. Vertical borders
       const verticalBorders = [];
       let columnCount = 0;
 
@@ -92,57 +95,75 @@ function convertLatexTables(text) {
         }
       }
 
-      // Normalize line breaks
+      // 3. Normalize content
       let source = content.replace(/\r\n/g, "\n").trim();
 
-      // Convert LaTeX row separators into a consistent marker
-      source = source.replace(/\\\\(?:\s*\[[^\]]*\])?/g, "\nROW\n");
+      // 4. Protect row separators and horizontal borders
+      source = source.replace(
+        /\\\\(?:\s*\[[^\]]*\])?/g,
+        "\nROW\n"
+      );
 
-      // Keep horizontal borders as separate markers
       source = source.replace(/\\hline/g, "\nBORDER\n");
 
-      const tokens = source.split(/\n/);
+      // 5. Build rows
+      const tokens = source.split("\n");
 
       const rows = [];
       let currentRow = [];
       let borderPending = false;
 
       tokens.forEach(token => {
+
         const part = token.trim();
+        if (!part) return;
 
         if (part === "BORDER") {
-  if (currentRow.length) {
-    rows.push({
-      content: currentRow.join(" "),
-      borderBefore: borderPending,
-      borderAfter: true
-    });
-    currentRow = [];
-    borderPending = false;
-  } else if (rows.length) {
-    rows[rows.length - 1].borderAfter = true;
-  } else {
-    borderPending = true;
-  }
-  return;
-}
+
+          if (currentRow.length) {
+            rows.push({
+              content: currentRow.join(" "),
+              borderBefore: borderPending,
+              borderAfter: true
+            });
+
+            currentRow = [];
+            borderPending = false;
+
+          } else if (rows.length) {
+
+            rows[rows.length - 1].borderAfter = true;
+
+          } else {
+
+            borderPending = true;
+
+          }
+
+          return;
+        }
 
         if (part === "ROW") {
+
           if (currentRow.length) {
             rows.push({
               content: currentRow.join(" "),
               borderBefore: borderPending,
               borderAfter: false
             });
+
             currentRow = [];
             borderPending = false;
           }
+
           return;
         }
 
         currentRow.push(part);
+
       });
 
+      // 6. Add final row
       if (currentRow.length) {
         rows.push({
           content: currentRow.join(" "),
@@ -151,7 +172,8 @@ function convertLatexTables(text) {
         });
       }
 
-      const tableRows = rows.map((row) => {
+      // 7. Generate table HTML
+      const tableRows = rows.map(row => {
 
         const cells = row.content
           .split(/\s*&(?:amp;)?\s*/)
@@ -180,24 +202,33 @@ function convertLatexTables(text) {
               border-bottom: ${row.borderAfter
                 ? "1px solid #9ca3af"
                 : "none"};
-            ">${cell}</td>
+            ">
+              ${cell}
+            </td>
           `;
+
         }).join("");
 
         return `<tr>${tableCells}</tr>`;
 
       }).join("");
 
+      // 8. Return final table
       return `
         <div class="latex-table-wrapper">
           <table class="latex-table">
-            <tbody>${tableRows}</tbody>
+            <tbody>
+              ${tableRows}
+            </tbody>
           </table>
         </div>
       `;
+
     }
   );
+
 }
+
 
 
 
