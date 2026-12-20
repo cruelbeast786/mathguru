@@ -537,19 +537,24 @@ height: graph.clientWidth,
 
   showlegend: expressions.length > 1,
 
-  xaxis: {
-    title: "x",
-    range: [-10, 10],
-    dtick: 1,
-    showgrid: true,
-    gridcolor: "#dce3eb",
-    zeroline: true,
-    zerolinecolor: "#222222",
-    zerolinewidth: 2,
-    scaleanchor: "y",
-    scaleratio: 1,
-    fixedrange: true
+ xaxis: {
+  title: "x",
+  range: [-10, 10],
+  dtick: 1,
+  tickangle: 0,
+  tickfont: {
+    size: 12,
+    color: "#222222"
   },
+  showgrid: true,
+  gridcolor: "#dce3eb",
+  zeroline: true,
+  zerolinecolor: "#222222",
+  zerolinewidth: 2,
+  scaleanchor: "y",
+  scaleratio: 1,
+  fixedrange: true
+},
 
   yaxis: {
     title: "y",
