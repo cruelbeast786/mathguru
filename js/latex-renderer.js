@@ -110,22 +110,22 @@ function convertLatexTables(text) {
       tokens.forEach(token => {
         const part = token.trim();
 
-        if (!part) return;
-
         if (part === "BORDER") {
-          if (currentRow.length) {
-            rows.push({
-              content: currentRow.join(" "),
-              borderBefore: borderPending,
-              borderAfter: true
-            });
-            currentRow = [];
-            borderPending = false;
-          } else {
-            borderPending = true;
-          }
-          return;
-        }
+  if (currentRow.length) {
+    rows.push({
+      content: currentRow.join(" "),
+      borderBefore: borderPending,
+      borderAfter: true
+    });
+    currentRow = [];
+    borderPending = false;
+  } else if (rows.length) {
+    rows[rows.length - 1].borderAfter = true;
+  } else {
+    borderPending = true;
+  }
+  return;
+}
 
         if (part === "ROW") {
           if (currentRow.length) {
