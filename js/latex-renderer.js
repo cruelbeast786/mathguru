@@ -280,7 +280,31 @@ function convertLatexFormatting(text) {
 
 
 function convertLatexBoxes(text) {
+// Standard Definition environment
+text = text.replace(
+  /\\begin\{definition\}([\s\S]*?)\\end\{definition\}/g,
+  function(match, content) {
+    return `
+      <div class="definition-box">
+        <h4>Definition</h4>
+        ${content}
+      </div>
+    `;
+  }
+);
 
+// Standard Example environment
+text = text.replace(
+  /\\begin\{example\}([\s\S]*?)\\end\{example\}/g,
+  function(match, content) {
+    return `
+      <div class="example-box">
+        <h4>Example</h4>
+        ${content}
+      </div>
+    `;
+  }
+);
   // Definition boxes
   text = text.replace(
     /\\begin\{defnbox\}(?:\[([^\]]*)\])?([\s\S]*?)\\end\{defnbox\}/g,
