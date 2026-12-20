@@ -509,13 +509,23 @@ export async function renderMathQuestGraphs(container) {
       .map(line => line.trim())
       .filter(Boolean);
 
+    // Detect circle equations
     const circleExpressions = lines.filter(line =>
       /^\(?\s*x\s*([+-]\s*\d+)?\s*\)?\s*\^?\s*2\s*\+\s*\(?\s*y\s*([+-]\s*\d+)?\s*\)?\s*\^?\s*2\s*=\s*.+$/i.test(line)
     );
 
+    // Detect function equations and inequalities
     const expressions = lines
-      .filter(line => /^y\s*=/.test(line))
-      .map(line => line.replace(/^y\s*=/, "").trim());
+      .filter(line => /^y\s*(=|<=|>=|<|>)/.test(line))
+      .map(line => {
+        const match = line.match(/^y\s*(<=|>=|=|<|>)\s*(.+)$/);
+
+        return match ? {
+          operator: match[1],
+          expression: match[2].trim()
+        } : null;
+      })
+      .filter(Boolean);
 
     if (!expressions.length && !circleExpressions.length) {
       graph.textContent = "No supported graph expressions found.";
@@ -588,22 +598,47 @@ export async function renderMathQuestGraphs(container) {
 
     });
 
-    // Draw functions
-    expressions.forEach((expression, index) => {
+    // Draw function equations and inequalities
+    expressions.forEach((item, index) => {
 
       try {
 
-        board.create("functiongraph", [
-          function(x) {
-            return window.math.evaluate(expression, { x });
-          }
-        ], {
-          strokeColor: graphColors[
-            (circleExpressions.length + index) % graphColors.length
-          ],
-          strokeWidth: 2,
-          highlight: false
-        });
+        const expression = item.expression;
+        const operator = item.operator;
+
+        const color = graphColors[
+          (circleExpressions.length + index) % graphColors.length
+        ];
+
+        const curve = function(x) {
+          return window.math.evaluate(expression, { x });
+        };
+
+        // Draw shaded inequality region
+        if (operator !== "=") {
+
+          board.create("inequality", [
+            board.create("functiongraph", [curve], {
+              strokeColor: color,
+              strokeWidth: 2,
+              highlight: false
+            })
+          ], {
+            fillColor: color,
+            fillOpacity: 0.22,
+            inverse: operator === "<" || operator === "<="
+          });
+
+        } else {
+
+          // Draw normal function graph
+          board.create("functiongraph", [curve], {
+            strokeColor: color,
+            strokeWidth: 2,
+            highlight: false
+          });
+
+        }
 
       } catch (error) {
         console.error("Graph error:", error);
