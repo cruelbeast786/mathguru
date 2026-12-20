@@ -229,8 +229,25 @@ function convertLatexTables(text) {
 
 }
 
+function convertLatexGraphs(text) {
 
+  return text.replace(
+    /\\begin\{graph\}([\s\S]*?)\\end\{graph\}/g,
+    (_, content) => {
 
+      const graphId = "mathquest-graph-" +
+        Math.random().toString(36).slice(2, 11);
+
+      return `
+        <div class="mathquest-graph"
+             id="${graphId}"
+             data-graph="${escapeHTML(content.trim())}">
+        </div>
+      `;
+    }
+  );
+
+}
 
 
 function convertLatexFormatting(text) {
@@ -435,6 +452,7 @@ export function renderLatexDocument(source) {
   document.content = convertLatexBoxes(document.content);
   document.content = convertLatexLists(document.content);
   document.content = convertLatexTables(document.content);
+  document.content = convertLatexGraphs(document.content);
   document.content = convertLatexCenter(document.content);
   document.content = convertLatexSections(document.content);
   document.content = convertLatexFormatting(document.content);
