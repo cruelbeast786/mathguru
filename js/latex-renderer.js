@@ -73,15 +73,12 @@ function convertLatexTables(text) {
     (_, columnFormat, content) => {
 
       // Read column alignment
-      const alignments = columnFormat
-        .replace(/\|/g, "")
-        .split("")
-        .map(char => {
-          if (char === "l") return "left";
-          if (char === "r") return "right";
-          return "center";
-        });
-
+     const alignments = [...columnFormat.matchAll(/[lcr]/g)]
+  .map(match => {
+    if (match[0] === "l") return "left";
+    if (match[0] === "r") return "right";
+    return "center";
+  });
       const rows = content
         .split(/\\\\(?:\s*\[[^\]]*\])?/)
         .map(row => row.replace(/\\hline/g, "").trim())
