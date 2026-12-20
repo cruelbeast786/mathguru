@@ -475,3 +475,78 @@ export function renderLatexDocument(source) {
     </article>
   `;
 }
+
+export async function renderMathQuestGraphs(container) {
+
+  const graphs = container.querySelectorAll(".mathquest-graph");
+
+  for (const graph of graphs) {
+
+    if (!window.Plotly || !window.math) {
+      graph.textContent = "Graph libraries are not loaded.";
+      continue;
+    }
+
+    const source = graph.dataset.graph || "";
+
+    const expressions = source
+      .split("\n")
+      .map(line => line.trim())
+      .filter(line => line.startsWith("y ="))
+      .map(line => line.replace(/^y\s*=/, "").trim());
+
+    if (!expressions.length) {
+      graph.textContent = "No graph expressions found.";
+      continue;
+    }
+
+    const xValues = [];
+    for (let x = -10; x <= 10; x += 0.1) {
+      xValues.push(x);
+    }
+
+    const traces = expressions.map(expression => {
+
+      const compiled = math.compile(expression);
+
+      const yValues = xValues.map(x => {
+        try {
+          const value = compiled.evaluate({ x });
+          return Number.isFinite(value) ? value : null;
+        } catch {
+          return null;
+        }
+      });
+
+      return {
+        x: xValues,
+        y: yValues,
+        type: "scatter",
+        mode: "lines",
+        name: "y = " + expression
+      };
+
+    });
+
+    await Plotly.newPlot(graph, traces, {
+      title: "Function Graph",
+      xaxis: {
+        title: "x",
+        zeroline: true,
+        gridcolor: "#e2e8f0"
+      },
+      yaxis: {
+        title: "y",
+        zeroline: true,
+        gridcolor: "#e2e8f0"
+      },
+      autosize: true,
+      margin: { t: 50, r: 25, b: 50, l: 50 }
+    }, {
+      responsive: true,
+      displaylogo: false
+    });
+
+  }
+
+}
