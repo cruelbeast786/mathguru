@@ -79,6 +79,7 @@ function convertLatexTables(text) {
     if (match[0] === "r") return "right";
     return "center";
   });
+      const verticalBorders = columnFormat.split("");
       const rows = content
         .split(/\\\\(?:\s*\[[^\]]*\])?/)
         .map(row => row.replace(/\\hline/g, "").trim())
@@ -90,10 +91,29 @@ function convertLatexTables(text) {
           .split(/\s*&(?:amp;)?\s*/)
           .map(cell => cell.trim());
 
-        return `<tr>${cells.map((cell, index) => {
-          const alignment = alignments[index] || "left";
-          return `<td style="text-align:${alignment}">${cell}</td>`;
-        }).join("")}</tr>`;
+        
+return `<tr>${cells.map((cell, index) => {
+  const alignment = alignments[index] || "left";
+
+  const leftBorder =
+    verticalBorders[index] === "|"
+      ? "1px solid #9ca3af"
+      : "none";
+
+  const rightBorder =
+    verticalBorders[index + 1] === "|"
+      ? "1px solid #9ca3af"
+      : "none";
+
+  return `
+    <td style="
+      text-align: ${alignment};
+      border-left: ${leftBorder};
+      border-right: ${rightBorder};
+    ">${cell}</td>
+  `;
+}).join("")}</tr>`;
+
 
       }).join("");
 
