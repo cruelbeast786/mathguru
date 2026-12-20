@@ -53,6 +53,7 @@ function convertLatexLists(text) {
   return text;
 }
 
+
 function convertLatexTables(text) {
 
   return text.replace(
@@ -61,15 +62,13 @@ function convertLatexTables(text) {
 
       const rows = content
         .split(/\\\\(?:\s*\[[^\]]*\])?/)
-        .map(row => row.trim())
+        .map(row => row.replace(/\\hline/g, "").trim())
         .filter(Boolean);
 
       const tableRows = rows.map(row => {
 
-        row = row.replace(/\\hline/g, "").trim();
-
         const cells = row
-          .split("&")
+          .split(/\s*&(?:amp;)?\s*/)
           .map(cell => cell.trim());
 
         return `<tr>${cells.map(cell => `<td>${cell}</td>`).join("")}</tr>`;
@@ -87,6 +86,7 @@ function convertLatexTables(text) {
     }
   );
 }
+
 
 function convertLatexFormatting(text) {
   // Bold text
