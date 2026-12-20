@@ -300,6 +300,7 @@ export function renderLatexDocument(source) {
   document.content = convertLatexBoxes(document.content);
   document.content = convertLatexLists(document.content);
   document.content = convertLatexTables(document.content);
+  document.content = convertLatexCenter(document.content);
   document.content = convertLatexSections(document.content);
   document.content = convertLatexFormatting(document.content);
   document.content = convertLatexPageBreaks(document.content);
