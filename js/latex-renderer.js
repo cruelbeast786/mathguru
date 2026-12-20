@@ -87,6 +87,16 @@ function convertLatexTables(text) {
   );
 }
 
+function convertLatexCenter(text) {
+
+  text = text.replace(
+    /\\begin\{center\}([\s\S]*?)\\end\{center\}/g,
+    '<div class="latex-center">$1</div>'
+  );
+
+  return text;
+}
+
 
 function convertLatexFormatting(text) {
   // Bold text
