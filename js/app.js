@@ -36,6 +36,10 @@ checkPracticeAnswer,
    loadStudentProgress,
   loadStudentAchievements
 } from "./admin.js";
+import {
+  renderLatexDocument,
+  renderMathQuestGraphs
+} from "./latex-renderer.js";
 
 const app = document.getElementById("app");
 // MATHQUEST PREMIUM LOADER
@@ -1835,6 +1839,7 @@ async function showStudentChapters(profile, gradeId, gradeName) {
     chaptersList.textContent = "Error loading chapters: " + error.message;
   }
 }
+
 async function showStudentChapter(
   profile,
   chapterId,
@@ -1855,45 +1860,56 @@ async function showStudentChapter(
         <p>Learn, explore and master mathematics.</p>
       </section>
 
-           <section class="dashboard-card" id="chapterLessonsSection">
+      <section class="dashboard-card" id="chapterLessonsSection">
         <h2>📚 Chapter Lessons</h2>
         <div id="studentLessonList">
           Loading lessons...
         </div>
       </section>
 
-      <section class="dashboard-card" id="selectedLessonSection"
-        style="display:none;">
-
+      <section
+        class="dashboard-card"
+        id="selectedLessonSection"
+        style="display:none;"
+      >
         <h2 id="selectedLessonTitle"></h2>
 
         <div id="selectedLessonVideo"></div>
 
-        <div id="selectedLessonNotes"
-          class="student-note-content"></div>
-
+        <div
+          id="selectedLessonNotes"
+          class="student-note-content"
+        ></div>
       </section>
     </div>
   `;
 
-  document.getElementById("backChaptersBtn").onclick = () => {
+  const backButton =
+    document.getElementById("backChaptersBtn");
+
+  const chapterLessonsSection =
+    document.getElementById("chapterLessonsSection");
+
+  const lessonListContainer =
+    document.getElementById("studentLessonList");
+
+  const selectedLessonSection =
+    document.getElementById("selectedLessonSection");
+
+  const selectedLessonTitle =
+    document.getElementById("selectedLessonTitle");
+
+  const selectedLessonVideo =
+    document.getElementById("selectedLessonVideo");
+
+  const selectedLessonNotes =
+    document.getElementById("selectedLessonNotes");
+
+  // Return to chapter list
+  backButton.onclick = () => {
     showStudentChapters(profile, gradeId, gradeName);
   };
 
-  const lessonListContainer =
-  document.getElementById("studentLessonList");
-
-const selectedLessonSection =
-  document.getElementById("selectedLessonSection");
-
-const selectedLessonTitle =
-  document.getElementById("selectedLessonTitle");
-
-const selectedLessonVideo =
-  document.getElementById("selectedLessonVideo");
-
-const selectedLessonNotes =
-  document.getElementById("selectedLessonNotes");     
   try {
     const notes = await loadNotes();
 
@@ -1911,115 +1927,153 @@ const selectedLessonNotes =
       lessonListContainer.textContent =
         "No published lessons available yet.";
     } else {
-      lessonListContainer.innerHTML = chapterLessons.map(note => `
-        <article class="lesson-card">
-          <h3>
-            Lesson ${note.lesson_number || ""}:
-            ${escapeHTML(note.title)}
-          </h3>
+      lessonListContainer.innerHTML =
+        chapterLessons.map(note => `
+          <article class="lesson-card">
+            <h3>
+              Lesson ${note.lesson_number || ""}:
+              ${escapeHTML(note.title)}
+            </h3>
 
-          <button
-            class="open-student-lesson"
-            data-id="${note.id}">
-            Open Lesson →
-          </button>
-        </article>
-      `).join("");
+            <button
+              class="open-student-lesson"
+              data-id="${escapeHTML(note.id)}"
+            >
+              Open Lesson →
+            </button>
+          </article>
+        `).join("");
     }
 
-    lessonListContainer.addEventListener("click", async e => {
-      const button = e.target.closest(".open-student-lesson");
-      if (!button) return;
-      const selectedNote = chapterLessons.find(
-        note => String(note.id) === button.dataset.id
-      );
+    // Open selected lesson
+    lessonListContainer.addEventListener(
+      "click",
+      async (e) => {
+        const button = e.target.closest(
+          ".open-student-lesson"
+        );
 
-      if (!selectedNote) return;
-      selectedLessonSection.style.display = "block";
-      lessonListContainer.style.display = "none";
-      document.getElementById("chapterLessonsSection").style.display = "none";
-      const backButton = document.getElementById("backChaptersBtn");
-      backButton.textContent = "← Lessons";
-      backButton.onclick = () => {
-      selectedLessonSection.style.display = "none";
+        if (!button) return;
 
-document.getElementById("chapterLessonsSection").style.display = "block";
+        const selectedNote = chapterLessons.find(
+          note => String(note.id) === button.dataset.id
+        );
 
-lessonListContainer.style.display = "block";
+        if (!selectedNote) return;
 
-backButton.textContent = "← Chapters";
+        selectedLessonSection.style.display = "block";
+        chapterLessonsSection.style.display = "none";
 
-      backButton.onclick = () => {
-  selectedLessonSection.style.display = "none";
+        // Back to lessons
+        backButton.textContent = "← Lessons";
 
-  document.getElementById("chapterLessonsSection").style.display = "block";
+        backButton.onclick = () => {
+          selectedLessonSection.style.display = "none";
+          chapterLessonsSection.style.display = "block";
 
-  lessonListContainer.style.display = "block";
+          backButton.textContent = "← Chapters";
 
-  backButton.textContent = "← Chapters";
+          backButton.onclick = () => {
+            showStudentChapters(
+              profile,
+              gradeId,
+              gradeName
+            );
+          };
+        };
 
-  backButton.onclick = () => {
-    showStudentChapters(profile, gradeId, gradeName);
-  };
-};
+        selectedLessonTitle.textContent =
+          `Lesson ${selectedNote.lesson_number || ""}: ${selectedNote.title}`;
 
-      selectedLessonTitle.textContent =
-        `Lesson ${selectedNote.lesson_number || ""}: ${selectedNote.title}`;
-
-      selectedLessonNotes.innerHTML =
-        escapeHTML(selectedNote.content || "");
-
-      selectedLessonVideo.innerHTML = "";
-
-      if (selectedNote.video_url) {
-        try {
-          const url = new URL(selectedNote.video_url);
-          let videoId = "";
-
-          if (url.hostname === "youtu.be") {
-            videoId = url.pathname.split("/")[1];
-          } else if (
-            ["youtube.com", "www.youtube.com", "m.youtube.com"].includes(url.hostname)
-          ) {
-            videoId =
-              url.searchParams.get("v") ||
-              url.pathname.split("/").filter(Boolean)[1];
-          }
-
-          if (/^[a-zA-Z0-9_-]{11}$/.test(videoId)) {
-            selectedLessonVideo.innerHTML = `
-              <div class="video-container">
-                <iframe
-                  src="https://www.youtube-nocookie.com/embed/${videoId}"
-                  title="${escapeHTML(selectedNote.title)}"
-                  loading="lazy"
-                  allowfullscreen>
-                </iframe>
-              </div>
-            `;
-          }
-        } catch (error) {
-          console.error("Video URL error:", error);
+        // Clear previous MathJax rendering
+        if (window.MathJax?.typesetClear) {
+          window.MathJax.typesetClear([
+            selectedLessonNotes
+          ]);
         }
-      }
 
-      if (window.MathJax?.typesetPromise) {
-        await window.MathJax.typesetPromise([
+        // Render complete LaTeX document
+        selectedLessonNotes.innerHTML =
+          renderLatexDocument(
+            selectedNote.content || ""
+          );
+
+        // Render MathQuest graphs
+        await renderMathQuestGraphs(
           selectedLessonNotes
-        ]);
-      }
+        );
 
-      selectedLessonSection.scrollIntoView({
-        behavior: "smooth",
-        block: "start"
-      });
-    });
+        // Clear previous video
+        selectedLessonVideo.innerHTML = "";
+
+        // YouTube video support
+        if (selectedNote.video_url) {
+          try {
+            const url = new URL(
+              selectedNote.video_url
+            );
+
+            let videoId = "";
+
+            if (url.hostname === "youtu.be") {
+              videoId = url.pathname.split("/")[1];
+            } else if (
+              [
+                "youtube.com",
+                "www.youtube.com",
+                "m.youtube.com"
+              ].includes(url.hostname)
+            ) {
+              videoId =
+                url.searchParams.get("v") ||
+                url.pathname.split("/").filter(Boolean)[1];
+            }
+
+            if (
+              /^[a-zA-Z0-9_-]{11}$/.test(videoId)
+            ) {
+              selectedLessonVideo.innerHTML = `
+                <div class="video-container">
+                  <iframe
+                    src="https://www.youtube-nocookie.com/embed/${videoId}"
+                    title="${escapeHTML(selectedNote.title)}"
+                    loading="lazy"
+                    allowfullscreen>
+                  </iframe>
+                </div>
+              `;
+            }
+          } catch (error) {
+            console.error(
+              "Video URL error:",
+              error
+            );
+          }
+        }
+
+        // Render mathematical expressions
+        if (window.MathJax?.typesetPromise) {
+          await window.MathJax.typesetPromise([
+            selectedLessonNotes
+          ]);
+        }
+
+        // Scroll to lesson
+        selectedLessonSection.scrollIntoView({
+          behavior: "smooth",
+          block: "start"
+        });
+      }
+    );
 
   } catch (error) {
+    console.error("Student chapter error:", error);
+
     lessonListContainer.textContent =
       "Error loading lessons: " + error.message;
-  }         
+  }
 }
+
 //Questions Management
 
 async function showQuestionManagement(profile) {
