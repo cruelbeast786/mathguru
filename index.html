@@ -993,6 +993,19 @@
         transition-duration: .01ms !important;
       }
     }
+    /* Prevent LaTeX document header from sticking to the top */
+.dashboard .latex-document-header {
+  position: static !important;
+  top: auto !important;
+  z-index: auto !important;
+  display: block;
+  width: 100%;
+  margin: 0 0 24px;
+  padding: 28px 24px;
+  background: #ffffff;
+  border-bottom: 1px solid #e2e8f0;
+  border-radius: 14px;
+}
   </style>
 
   <!-- Chart.js is retained because the existing progress page may use it. -->
