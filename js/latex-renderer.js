@@ -53,6 +53,41 @@ function convertLatexLists(text) {
   return text;
 }
 
+function convertLatexTables(text) {
+
+  return text.replace(
+    /\\begin\{tabular\}\{([^}]*)\}([\s\S]*?)\\end\{tabular\}/g,
+    (_, columnFormat, content) => {
+
+      const rows = content
+        .split(/\\\\(?:\s*\[[^\]]*\])?/)
+        .map(row => row.trim())
+        .filter(Boolean);
+
+      const tableRows = rows.map(row => {
+
+        row = row.replace(/\\hline/g, "").trim();
+
+        const cells = row
+          .split("&")
+          .map(cell => cell.trim());
+
+        return `<tr>${cells.map(cell => `<td>${cell}</td>`).join("")}</tr>`;
+      }).join("");
+
+      return `
+        <div class="latex-table-wrapper">
+          <table class="latex-table">
+            <tbody>
+              ${tableRows}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+  );
+}
+
 function convertLatexFormatting(text) {
   // Bold text
   text = text.replace(
