@@ -580,5 +580,5 @@ await Plotly.newPlot(graph, traces, {
   staticPlot: true
 
 });
-
+  }
 }
