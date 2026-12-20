@@ -524,7 +524,40 @@ const circleExpressions = source
       pan: { enabled: false },
       zoom: { enabled: false }
     });
+// Draw circle equations
+circleExpressions.forEach((equation, index) => {
 
+  try {
+
+    const rightSide = equation.split("=").pop().trim();
+    const radiusSquared = window.math.evaluate(rightSide);
+
+    if (!Number.isFinite(radiusSquared) || radiusSquared <= 0) {
+      return;
+    }
+
+    const radius = Math.sqrt(radiusSquared);
+
+    board.create("curve", [
+      function(t) {
+        return radius * Math.cos(t);
+      },
+      function(t) {
+        return radius * Math.sin(t);
+      },
+      0,
+      2 * Math.PI
+    ], {
+      strokeColor: graphColors[index % graphColors.length],
+      strokeWidth: 2,
+      highlight: false
+    });
+
+  } catch (error) {
+    console.error("Circle error:", error);
+  }
+
+});
     // Draw each function with a different colour
     expressions.forEach((expression, index) => {
 
