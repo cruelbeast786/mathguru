@@ -54,38 +54,7 @@ function convertLatexLists(text) {
 }
 
 
-function convertLatexTables(text) {
 
-  return text.replace(
-    /\\begin\{tabular\}\{([^}]*)\}([\s\S]*?)\\end\{tabular\}/g,
-    (_, columnFormat, content) => {
-
-      const rows = content
-        .split(/\\\\(?:\s*\[[^\]]*\])?/)
-        .map(row => row.replace(/\\hline/g, "").trim())
-        .filter(Boolean);
-
-      const tableRows = rows.map(row => {
-
-        const cells = row
-          .split(/\s*&(?:amp;)?\s*/)
-          .map(cell => cell.trim());
-
-        return `<tr>${cells.map(cell => `<td>${cell}</td>`).join("")}</tr>`;
-      }).join("");
-
-      return `
-        <div class="latex-table-wrapper">
-          <table class="latex-table">
-            <tbody>
-              ${tableRows}
-            </tbody>
-          </table>
-        </div>
-      `;
-    }
-  );
-}
 
 function convertLatexCenter(text) {
 
