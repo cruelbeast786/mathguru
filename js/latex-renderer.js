@@ -516,7 +516,7 @@ export async function renderMathQuestGraphs(container) {
 
     // Detect function equations and inequalities
     const expressions = lines
-      .filter(line => /^y\s*(=|<=|>=|<|>)/.test(line))
+      .filter(line => /^y\s*(<=|>=|<|>|=)\s*/.test(line))
       .map(line => {
         const match = line.match(/^y\s*(<=|>=|=|<|>)\s*(.+)$/);
 
