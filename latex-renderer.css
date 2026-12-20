@@ -303,3 +303,43 @@
     overflow: visible;
   }
 }
+
+/* LaTeX Table Styling */
+.latex-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+  margin: 20px 0;
+}
+
+.latex-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+  background: #ffffff;
+}
+
+.latex-table td {
+  border: 1px solid #d5dce5;
+  padding: 10px 14px;
+  text-align: left;
+  vertical-align: middle;
+}
+
+.latex-table tr:first-child {
+  background: #eaf2f7;
+  font-weight: 600;
+}
+
+.latex-table tr:nth-child(even) {
+  background: #f7f9fc;
+}
+
+@media (max-width: 600px) {
+  .latex-table {
+    font-size: 13px;
+  }
+
+  .latex-table td {
+    padding: 8px 10px;
+  }
+}
