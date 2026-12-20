@@ -478,6 +478,7 @@ export function renderLatexDocument(source) {
 
 
 
+
 export async function renderMathQuestGraphs(container) {
 
   const graphs = container.querySelectorAll(".mathquest-graph");
@@ -497,9 +498,9 @@ export async function renderMathQuestGraphs(container) {
       continue;
     }
 
-    // Destroy an existing board before rendering again
     if (graph.dataset.boardId) {
       JXG.JSXGraph.freeBoard(graph.dataset.boardId);
+      delete graph.dataset.boardId;
     }
 
     const source = graph.dataset.graph || "";
@@ -515,24 +516,28 @@ export async function renderMathQuestGraphs(container) {
     );
 
     // Detect function equations and inequalities
-    const expressions = lines
-      .filter(line => /^y\s*(<=|>=|<|>|=)\s*/.test(line))
-      .map(line => {
-        const match = line.match(/^y\s*(<=|>=|=|<|>)\s*(.+)$/);
+    const expressions = [];
 
-        return match ? {
+    lines.forEach(line => {
+
+      const match = line.match(
+        /^y\s*(<=|>=|<|>|=)\s*(.+)$/i
+      );
+
+      if (match) {
+        expressions.push({
           operator: match[1],
           expression: match[2].trim()
-        } : null;
-      })
-      .filter(Boolean);
+        });
+      }
+
+    });
 
     if (!expressions.length && !circleExpressions.length) {
       graph.textContent = "No supported graph expressions found.";
       continue;
     }
 
-    // Initialize coordinate board
     const board = JXG.JSXGraph.initBoard(graph.id, {
       boundingbox: [-10, 10, 10, -10],
       axis: true,
@@ -598,7 +603,7 @@ export async function renderMathQuestGraphs(container) {
 
     });
 
-    // Draw function equations and inequalities
+    // Draw functions and inequalities
     expressions.forEach((item, index) => {
 
       try {
@@ -614,28 +619,25 @@ export async function renderMathQuestGraphs(container) {
           return window.math.evaluate(expression, { x });
         };
 
-        // Draw shaded inequality region
+        const graphCurve = board.create("functiongraph", [curve], {
+          strokeColor: color,
+          strokeWidth: 2,
+          highlight: false
+        });
+
         if (operator !== "=") {
 
-          board.create("inequality", [
-            board.create("functiongraph", [curve], {
-              strokeColor: color,
-              strokeWidth: 2,
-              highlight: false
-            })
-          ], {
+          board.create("inequality", [graphCurve], {
             fillColor: color,
             fillOpacity: 0.22,
-            inverse: operator === "<" || operator === "<="
+            inverse: operator === "<" || operator === "<=",
+            highlight: false
           });
 
-        } else {
-
-          // Draw normal function graph
-          board.create("functiongraph", [curve], {
+          // Redraw boundary over shaded region
+          graphCurve.setAttribute({
             strokeColor: color,
-            strokeWidth: 2,
-            highlight: false
+            strokeWidth: 2
           });
 
         }
@@ -649,6 +651,7 @@ export async function renderMathQuestGraphs(container) {
   }
 
 }
+
 
 
 
