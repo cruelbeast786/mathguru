@@ -532,6 +532,8 @@ export async function renderMathQuestGraphs(container) {
 await Plotly.newPlot(graph, traces, {
 
   autosize: true,
+width: graph.clientWidth,
+height: graph.clientWidth,
 
   showlegend: expressions.length > 1,
 
