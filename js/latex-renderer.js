@@ -497,17 +497,21 @@ export async function renderMathQuestGraphs(container) {
     }
 
     const source = graph.dataset.graph || "";
-
+const circleExpressions = source
+  .split("\n")
+  .map(line => line.trim())
+  .filter(line => /^[xX]\s*\^?2\s*\+\s*[yY]\s*\^?2\s*=/.test(line));
     const expressions = source
-      .split("\n")
-      .map(line => line.trim())
-      .filter(line => line.startsWith("y ="))
-      .map(line => line.replace(/^y\s*=/, "").trim());
+  .split("\n")
+  .map(line => line.trim())
+  .filter(line => line.startsWith("y ="))
+  .filter(line => !circleExpressions.includes(line))
+  .map(line => line.replace(/^y\s*=/, "").trim());
 
-    if (!expressions.length) {
-      graph.textContent = "No graph expressions found.";
-      continue;
-    }
+    if (!expressions.length && !circleExpressions.length) {
+  graph.textContent = "No graph expressions found.";
+  continue;
+}
 
     // Initialize coordinate board
     const board = JXG.JSXGraph.initBoard(graph.id, {
