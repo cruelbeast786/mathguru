@@ -152,19 +152,19 @@ const parts = cleanContent.split(
               border-left: ${leftBorder};
               border-right: ${rightBorder};
               border-top: ${row.borderBefore
-                ? "1px solid #9ca3af"
-                : "none"};
+  ? "1px solid #9ca3af"
+  : "none"};
+border-bottom: ${rowIndex === rows.length - 1 && hasFinalBorder
+  ? "1px solid #9ca3af"
+  : "none"};
             ">${cell}</td>
           `;
         }).join("");
 
-        const finalBorderStyle =
-  rowIndex === rows.length - 1 && hasFinalBorder
-    ? "border-bottom: 1px solid #9ca3af;"
-    : "";
+        
 
 return `
-  <tr style="${finalBorderStyle}">
+  <tr>
     ${tableCells}
   </tr>
 `;
