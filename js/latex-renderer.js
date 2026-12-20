@@ -90,42 +90,50 @@ for (const char of columnFormat) {
     columnCount++;
   }
 }
-      const rows = content
-        .split(/\\\\(?:\s*\[[^\]]*\])?/)
-        .map(row => row.replace(/\\hline/g, "").trim())
-        .filter(Boolean);
+      
+const rows = content
+  .split(/\\\\(?:\s*\[[^\]]*\])?/)
+  .map(row => ({
+    content: row.replace(/\\hline/g, "").trim(),
+    hasBorder: /\\hline/.test(row)
+  }))
+  .filter(row => row.content);
 
-      const tableRows = rows.map(row => {
+const tableRows = rows.map((row, rowIndex) => {
 
-        const cells = row
-          .split(/\s*&(?:amp;)?\s*/)
-          .map(cell => cell.trim());
+  const cells = row.content
+    .split(/\s*&(?:amp;)?\s*/)
+    .map(cell => cell.trim());
 
-        
-return `<tr>${cells.map((cell, index) => {
-  const alignment = alignments[index] || "left";
+  const tableCells = cells.map((cell, index) => {
 
-  const leftBorder =
-    verticalBorders[index]
+    const alignment = alignments[index] || "left";
+
+    const leftBorder = verticalBorders[index]
       ? "1px solid #9ca3af"
       : "none";
 
-  const rightBorder =
-    verticalBorders[index + 1]
+    const rightBorder = verticalBorders[index + 1]
       ? "1px solid #9ca3af"
       : "none";
 
-  return `
-    <td style="
-      text-align: ${alignment};
-      border-left: ${leftBorder};
-      border-right: ${rightBorder};
-    ">${cell}</td>
-  `;
-}).join("")}</tr>`;
+    return `
+      <td style="
+        text-align: ${alignment};
+        border-left: ${leftBorder};
+        border-right: ${rightBorder};
+      ">${cell}</td>
+    `;
+  }).join("");
 
+  const borderStyle = row.hasBorder
+    ? "border-bottom: 1px solid #9ca3af;"
+    : "";
 
-      }).join("");
+  return `<tr style="${borderStyle}">${tableCells}</tr>`;
+
+}).join("");
+
 
       return `
         <div class="latex-table-wrapper">
