@@ -616,7 +616,5 @@ export async function renderMathQuestGraphs(container) {
 }
 
 
-  }
-}
 
 
