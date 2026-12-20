@@ -505,19 +505,21 @@ export async function renderMathQuestGraphs(container) {
 
     const source = graph.dataset.graph || "";
 
-    const lines = source
-      .split("\n")
-      .map(line => line.trim())
-      .filter(Boolean);
+   const lines = source
+  .replace(/&gt;/g, ">")
+  .replace(/&lt;/g, "<")
+  .replace(/&amp;/g, "&")
+  .split(/\r?\n/)
+  .map(line => line.trim())
+  .filter(Boolean);
 
-    // Detect circle equations
-    const circleExpressions = lines.filter(line =>
-      /^\(?\s*x\s*([+-]\s*\d+)?\s*\)?\s*\^?\s*2\s*\+\s*\(?\s*y\s*([+-]\s*\d+)?\s*\)?\s*\^?\s*2\s*=\s*.+$/i.test(line)
-    );
+// Detect circle equations
+const circleExpressions = lines.filter(line =>
+  /^\(?\s*x\s*([+-]\s*\d+)?\s*\)?\s*\^?\s*2\s*\+\s*\(?\s*y\s*([+-]\s*\d+)?\s*\)?\s*\^?\s*2\s*=\s*.+$/i.test(line)
+);
 
-    // Detect function equations and inequalities
-    const expressions = [];
-
+// Detect function equations and inequalities
+const expressions = [];
     lines.forEach(line => {
 
       const match = line.match(
