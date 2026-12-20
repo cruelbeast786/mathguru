@@ -1999,9 +1999,10 @@ async function showStudentChapter(
           );
 
         // Render MathQuest graphs
-        await renderMathQuestGraphs(
-          selectedLessonNotes
-        );
+renderMathQuestGraphs(selectedLessonNotes)
+  .catch(error => {
+    console.error("Graph rendering error:", error);
+  });
 
         // Clear previous video
         selectedLessonVideo.innerHTML = "";
