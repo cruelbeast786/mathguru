@@ -85,9 +85,16 @@
 \date{2026}
 
 \begin{document}
+\title{Graph Test}
+\author{MathQuest}
 
-\section{Quadratic Equations}
+\section{Quadratic Function}
 
+The graph of a quadratic function is a parabola.
+
+\begin{graph}
+y = x^2
+\end{graph}
 The following table shows some quadratic equations and their solutions.
 
 \begin{center}
@@ -120,7 +127,10 @@ Tables help us organize mathematical information.
 </div>
 
 <script type="module">
-  import { renderLatexDocument } from "./js/latex-renderer.js";
+  import {
+  renderLatexDocument,
+  renderMathQuestGraphs
+} from "./js/latex-renderer.js";
 
   const input = document.getElementById("latexInput");
   const output = document.getElementById("output");
@@ -129,6 +139,7 @@ Tables help us organize mathematical information.
   document.getElementById("renderBtn").addEventListener("click", async () => {
     try {
       output.innerHTML = renderLatexDocument(input.value);
+      await renderMathQuestGraphs(output);
 
       if (window.MathJax?.typesetPromise) {
         await MathJax.typesetPromise([output]);
