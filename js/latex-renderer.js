@@ -524,13 +524,24 @@ const circleExpressions = source
       pan: { enabled: false },
       zoom: { enabled: false }
     });
-// Draw circle equations
+// Draw standard and shifted circles
 circleExpressions.forEach((equation, index) => {
 
   try {
 
-    const rightSide = equation.split("=").pop().trim();
-    const radiusSquared = window.math.evaluate(rightSide);
+    const match = equation.match(
+      /^\s*\(?\s*x\s*([+-]\s*\d+)?\s*\)?\s*\^?\s*2\s*\+\s*\(?\s*y\s*([+-]\s*\d+)?\s*\)?\s*\^?\s*2\s*=\s*(.+)$/i
+    );
+
+    if (!match) {
+      console.warn("Unsupported circle equation:", equation);
+      return;
+    }
+
+    const h = -(match[1] ? Number(match[1].replace(/\s/g, "")) : 0);
+    const k = -(match[2] ? Number(match[2].replace(/\s/g, "")) : 0);
+
+    const radiusSquared = window.math.evaluate(match[3]);
 
     if (!Number.isFinite(radiusSquared) || radiusSquared <= 0) {
       return;
@@ -538,19 +549,22 @@ circleExpressions.forEach((equation, index) => {
 
     const radius = Math.sqrt(radiusSquared);
 
-    board.create("curve", [
-      function(t) {
-        return radius * Math.cos(t);
-      },
-      function(t) {
-        return radius * Math.sin(t);
-      },
-      0,
-      2 * Math.PI
+    board.create("circle", [
+      [h, k],
+      radius
     ], {
       strokeColor: graphColors[index % graphColors.length],
       strokeWidth: 2,
+      fillOpacity: 0,
       highlight: false
+    });
+
+    board.create("point", [h, k], {
+      name: `(${h}, ${k})`,
+      size: 3,
+      fixed: true,
+      strokeColor: graphColors[index % graphColors.length],
+      fillColor: graphColors[index % graphColors.length]
     });
 
   } catch (error) {
