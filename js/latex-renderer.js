@@ -97,6 +97,51 @@ function convertLatexCenter(text) {
   return text;
 }
 
+function convertLatexTables(text) {
+
+  return text.replace(
+    /\\begin\{tabular\}\{([^}]*)\}([\s\S]*?)\\end\{tabular\}/g,
+    (_, columnFormat, content) => {
+
+      // Read column alignment
+      const alignments = columnFormat
+        .replace(/\|/g, "")
+        .split("")
+        .map(char => {
+          if (char === "l") return "left";
+          if (char === "r") return "right";
+          return "center";
+        });
+
+      const rows = content
+        .split(/\\\\(?:\s*\[[^\]]*\])?/)
+        .map(row => row.replace(/\\hline/g, "").trim())
+        .filter(Boolean);
+
+      const tableRows = rows.map(row => {
+
+        const cells = row
+          .split(/\s*&(?:amp;)?\s*/)
+          .map(cell => cell.trim());
+
+        return `<tr>${cells.map((cell, index) => {
+          const alignment = alignments[index] || "left";
+          return `<td style="text-align:${alignment}">${cell}</td>`;
+        }).join("")}</tr>`;
+
+      }).join("");
+
+      return `
+        <div class="latex-table-wrapper">
+          <table class="latex-table">
+            <tbody>${tableRows}</tbody>
+          </table>
+        </div>
+      `;
+    }
+  );
+}
+
 
 function convertLatexFormatting(text) {
   // Bold text
