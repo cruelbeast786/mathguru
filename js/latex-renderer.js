@@ -559,7 +559,7 @@ height: graph.clientWidth,
   yaxis: {
     title: "y",
     range: [-10, 10],
-    dtick: 1,
+    dtick: 2,
     showgrid: true,
     gridcolor: "#dce3eb",
     zeroline: true,
