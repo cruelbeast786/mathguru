@@ -66,74 +66,94 @@ function convertLatexCenter(text) {
   return text;
 }
 
+
 function convertLatexTables(text) {
 
   return text.replace(
     /\\begin\{tabular\}\{([^}]*)\}([\s\S]*?)\\end\{tabular\}/g,
     (_, columnFormat, content) => {
 
-      // Read column alignment
-     const alignments = [...columnFormat.matchAll(/[lcr]/g)]
-  .map(match => {
-    if (match[0] === "l") return "left";
-    if (match[0] === "r") return "right";
-    return "center";
-  });
+      // Column alignment
+      const alignments = [...columnFormat.matchAll(/[lcr]/g)]
+        .map(match => {
+          if (match[0] === "l") return "left";
+          if (match[0] === "r") return "right";
+          return "center";
+        });
+
+      // Vertical borders
       const verticalBorders = [];
+      let columnCount = 0;
 
-let columnCount = 0;
+      for (const char of columnFormat) {
+        if (char === "|") {
+          verticalBorders[columnCount] = true;
+        } else if (/[lcr]/.test(char)) {
+          columnCount++;
+        }
+      }
 
-for (const char of columnFormat) {
-  if (char === "|") {
-    verticalBorders[columnCount] = true;
-  } else if (/[lcr]/.test(char)) {
-    columnCount++;
-  }
-}
-      
-const rows = content
-  .split(/\\\\(?:\s*\[[^\]]*\])?/)
-  .map(row => ({
-    content: row.replace(/\\hline/g, "").trim(),
-    hasBorder: /\\hline/.test(row)
-  }))
-  .filter(row => row.content);
+      // Detect horizontal borders before and after each row
+      const parts = content
+        .replace(/\r\n/g, "\n")
+        .split(/\\\\(?:\s*\[[^\]]*\])?/);
 
-const tableRows = rows.map((row, rowIndex) => {
+      const rows = [];
 
-  const cells = row.content
-    .split(/\s*&(?:amp;)?\s*/)
-    .map(cell => cell.trim());
+      parts.forEach(part => {
+        let remaining = part.trim();
+        let borderBefore = false;
 
-  const tableCells = cells.map((cell, index) => {
+        if (!remaining) return;
 
-    const alignment = alignments[index] || "left";
+        while (/^\\hline\b/.test(remaining)) {
+          borderBefore = true;
+          remaining = remaining.replace(/^\\hline\b\s*/, "");
+        }
 
-    const leftBorder = verticalBorders[index]
-      ? "1px solid #9ca3af"
-      : "none";
+        remaining = remaining.trim();
 
-    const rightBorder = verticalBorders[index + 1]
-      ? "1px solid #9ca3af"
-      : "none";
+        if (!remaining) return;
 
-    return `
-      <td style="
-        text-align: ${alignment};
-        border-left: ${leftBorder};
-        border-right: ${rightBorder};
-      ">${cell}</td>
-    `;
-  }).join("");
+        rows.push({
+          content: remaining,
+          borderBefore
+        });
+      });
 
-  const borderStyle = row.hasBorder
-    ? "border-bottom: 1px solid #9ca3af;"
-    : "";
+      const tableRows = rows.map((row, rowIndex) => {
 
-  return `<tr style="${borderStyle}">${tableCells}</tr>`;
+        const cells = row.content
+          .split(/\s*&(?:amp;)?\s*/)
+          .map(cell => cell.trim());
 
-}).join("");
+        const tableCells = cells.map((cell, index) => {
 
+          const alignment = alignments[index] || "left";
+
+          const leftBorder = verticalBorders[index]
+            ? "1px solid #9ca3af"
+            : "none";
+
+          const rightBorder = verticalBorders[index + 1]
+            ? "1px solid #9ca3af"
+            : "none";
+
+          return `
+            <td style="
+              text-align: ${alignment};
+              border-left: ${leftBorder};
+              border-right: ${rightBorder};
+              border-top: ${row.borderBefore
+                ? "1px solid #9ca3af"
+                : "none"};
+            ">${cell}</td>
+          `;
+        }).join("");
+
+        return `<tr>${tableCells}</tr>`;
+
+      }).join("");
 
       return `
         <div class="latex-table-wrapper">
@@ -145,6 +165,7 @@ const tableRows = rows.map((row, rowIndex) => {
     }
   );
 }
+
 
 
 function convertLatexFormatting(text) {
